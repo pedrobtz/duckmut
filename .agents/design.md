@@ -79,6 +79,7 @@ It measures tests of SQL. It does not test DuckDB.
 | SQLMutation (Oviedo, 2006) | SQL text | web service | yes, as TdRules | no |
 | X-Data (IIT Bombay) | SQL, and generates killing data | research code | unclear | n/a |
 | TRANSMUT-Spark | Spark RDD programs | Scala tool | research | yes |
+| Mutant Swarm (added 2026-12-28) | Hive SQL text | Java library on HiveRunner | last push May 2021 | yes |
 | `mutmut`, `cosmic-ray` | Python syntax | PyPI | yes | yes |
 | `muttest`, `mutator` | R syntax | CRAN | yes | yes |
 | `sqlsmith` (DuckDB core) | nothing: generates random queries | extension | yes | no |
@@ -113,6 +114,18 @@ operators in two groups, on the data flow and on transformations. The
 ones that carry over to a relational plan: delete a filter, negate a
 filter, delete or swap two adjacent unary operators, swap the inputs of
 a non-commutative binary operator, insert or delete a distinct.
+
+Its results, read on 2026-12-28 from the arXiv version, Table VI, eight
+programs, before its reduction rules: 45 of 228 mutants were equivalent, 25
+of those from inserting a distinct (25 of 49). Join replacement gave few
+mutants (3 of 6 equivalent), but the rest were among the hardest to kill.
+Three of its reduction rules are adopted, since they carry over:
+
+- no filter negation where the filter is also deleted: tests that kill the
+  deletion always killed the negation;
+- no `ORDER BY` reversal where the `ORDER BY` is also deleted, for the same
+  reason;
+- no `DISTINCT` inserted directly after grouping or aggregation.
 
 **Added here**, because DuckDB queries use them and neither catalogue
 covers them: window frame bounds (`ROWS` ↔ `RANGE`, a bound ± 1),
@@ -207,7 +220,14 @@ tests that reach them, not mutants × suite.
   dropped. This is the compiler-equivalence trick from mutation testing
   of C, applied to a query optimiser. DuckDB's newer documentation lists
   `json_serialize_plan` with an `optimize` argument, which would expose
-  the plans for this check; that was not tried.
+  the plans for this check. Tried on 2026-12-28 with DuckDB 1.4.0 and
+  2.0.1: it works, but **the optimised plan depends on the data**. When
+  every `c` in the table is above 1 (or, on 2.0.1, the table is empty),
+  `c > 1` and `c >= 1` get the same plan, so the check would drop the
+  very mutants that expose weak test data. With
+  `disabled_optimizers = 'statistics_propagation'` they differ in every
+  case tried, and `c > 1` and `1 < c` still match. The check must run
+  with that optimiser off; whether others depend on data is open.
 - **Equivalent under the schema.** `LEFT` → `INNER` is equivalent when a
   foreign key and `NOT NULL` guarantee a match. The operator rules of §4
   read declared constraints and skip these.
@@ -269,20 +289,8 @@ The mutation logic is in the engine; a driver is a loop.
 
 ## 11. Roadmap
 
-| Stage | Work | Exit criterion |
-| --- | --- | --- |
-| 0 | **Kill experiment.** Create `py-duckmut` only. Layer A in a Python script there, on three real query sets: one of the maintainer's, one public dbt project that has unit tests, TPC-H with hand-made fixtures. Count mutants, invalid, trivially equivalent, killed, survived; read 50 survivors | **Stop** unless at least one survivor in three, of those read, shows a real hole in tests or data, and fewer than half are equivalent |
-| 1 | Name, the `duckmut` repository from DuckDB's extension template, CI on the versions to support, the contract of §15 written down | Decisions of §13 recorded |
-| 2 | Extension: record mode, mutation points table | Points for the Stage 0 queries match Layer A's, where both apply |
-| 3 | Extension: mutate mode, Clause and Operator families | §10 operator tests pass; plans identical when off |
-| 4 | NULL, Identifier and window operators; schema-aware rules | Equivalent share on the Stage 0 sets is below Layer A's |
-| 5 | `pytest-duckmut`: hook, record, rerun, report | One command on the public dbt project's Python tests, or a comparable suite |
-| 6 | Invalid and trivial-equivalence filters, `xdist` | Same verdicts serial and parallel |
-| 7 | Documentation, community extension submission, PyPI | v0.1.0 |
-| 8 | Killing data (§8) | Kills at least half of Stage 0's non-equivalent survivors |
-
-Stage 0 is a few hundred lines and about two days, most of it reading
-survivors.
+Moved to [roadmap.md](roadmap.md) on 2026-12-28, which owns the stages and
+their exit criteria.
 
 ## 12. Risks
 
@@ -394,6 +402,7 @@ excerpts. None was read in full.
 - de Souza Neto, Martins Moreira, Vargas-Solar, Musicante. TRANSMUT-Spark:
   transformation mutation for Apache Spark. 2022.
   <https://arxiv.org/abs/2108.02589>.
+- Mutant Swarm, for Hive SQL: <https://github.com/HiveRunner/mutant-swarm>.
 - Shah et al. Generating test data for killing SQL mutants: a
   constraint-based approach. ICDE 2011 (X-Data). Follow-up:
   <https://arxiv.org/abs/1411.6704>.

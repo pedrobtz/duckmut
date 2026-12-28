@@ -13,7 +13,8 @@ live elsewhere. The first driver is the pytest plugin in
 
 [`.agents/design.md`](.agents/design.md) is the specification for both
 repositories and outranks this file. A decision changes the design, with a
-dated one-line reason.
+dated one-line reason. [`.agents/roadmap.md`](.agents/roadmap.md) owns the
+order of work for both repositories.
 
 This is not an R package. The portfolio's shared R rules and `r-actions`
 workflows do not apply, so the r-skills marker is left out on purpose.
@@ -21,7 +22,7 @@ workflows do not apply, so the r-skills marker is left out on purpose.
 ## Current state
 
 Created 2026-12-28; design only, no code. **Write no C++ here until Stage 0
-passes** (design §11). Stage 0 is a Python script in `py-duckmut`, and its
+passes** (see the roadmap). Stage 0 is a Python script in `py-duckmut`, and its
 exit criterion can end the project. Stage 1 then brings in DuckDB's C++
 extension template, with DuckDB as a submodule, and CI.
 
