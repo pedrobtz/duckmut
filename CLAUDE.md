@@ -5,11 +5,11 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## What this is
 
-`duckmut` is a planned DuckDB extension in C++ that applies one mutation at a
-time to a query's logical plan, so that a test suite can be scored by the
-mutants it fails to notice. All mutation logic belongs here; test drivers
-live elsewhere. The first driver is the pytest plugin in
-[`py-duckmut`](https://github.com/pedrobtz/py-duckmut).
+This repository holds the design and the roadmap of duckmut, mutation testing
+for queries that run on DuckDB. The code is in
+[`py-duckmut`](https://github.com/pedrobtz/py-duckmut), a pytest plugin. The
+name is kept for a C++ DuckDB extension that may come later (design §5,
+Layer B).
 
 [`.agents/design.md`](.agents/design.md) is the specification for both
 repositories and outranks this file. A decision changes the design, with a
@@ -21,37 +21,20 @@ workflows do not apply, so the r-skills marker is left out on purpose.
 
 ## Current state
 
-Created 2026-12-28; design only, no code. Stage 0, a Python script in
-`py-duckmut`, passed the same day (design §11). **Write no C++ here until the
-maintainer has answered question 3 of design §13**, C++ or Python. If it is
-C++, Stage 1 brings in DuckDB's extension template, with DuckDB as a submodule,
-and CI.
+No code here, and none planned for v0.1.0. On 2026-12-28 the maintainer chose
+the Python plugin first and scoring before data generation (design §13).
+**Write no C++ here until the maintainer asks for the extension.** Stages are
+tracked in this repository's issues, under `v0.1.0`; their code lands in
+`py-duckmut`.
 
 The open questions in design §13 are the maintainer's to answer.
 
-## Commands
-
-None yet. The extension template brings the build in Stage 1.
-
-## Architecture
-
-To be written as stages land; see design §5 (where mutation happens) and
-§6 (the run).
-
-## Invariants that are easy to break
-
-Fixed by the design, before any code:
+## Invariants for the extension, if it is written
 
 - **Off means off.** With `duckmut_mode = 'off'`, plans are byte-identical
   to plans without the extension (§10).
 - **Mutant names are stable** across the record run, the mutate run and
-  separate processes. Otherwise `pytest-xdist` and reruns judge the wrong
-  mutant (§6).
-- **The contract in §15 is the only public surface**: the `duckmut_*`
-  settings, the mutation-points table and `duckmut_contract()`. Removing a
-  setting or column, or changing its meaning, increases the contract version;
-  adding one does not.
-
-## Testing
-
-None yet. Design §10 lists the required checks.
+  separate processes (§6). The plugin already has to keep this one.
+- **The contract in §15 is the only public surface.** Removing a setting or
+  column, or changing its meaning, increases the contract version; adding one
+  does not.

@@ -1,42 +1,34 @@
 # duckmut: roadmap
 
-Status: draft 2026-12-28; Stage 0 passed the same day, and the operator rules
-moved from Stage 4 to Stage 3 on its evidence. Implements [design.md](design.md).
-Target: v0.1.0 of both the `duckmut` extension and `pytest-duckmut`.
+Status: revised 2026-12-28, after Stage 0 passed. The maintainer chose a Python
+plugin before the C++ extension, and scoring tests before generating data, so
+Stages 1 to 9 were replaced. Implements [design.md](design.md).
+Target: v0.1.0 of `pytest-duckmut`.
 Tracking: [v0.1.0 (#1)](https://github.com/pedrobtz/duckmut/issues/1), in this
-repository, for both.
+repository. The code lands in `py-duckmut`.
 
-Adapted from the `pkg-roadmap` skill for R packages. This is the one roadmap
-for `duckmut` and `py-duckmut`; each stage names the repository its pull
-request lands in.
-
-**Stage 0 was a gate, and it passed** ([design §11](design.md#11-roadmap)).
-Stages 1 to 9 stay provisional, without issues, until questions 2 and 3 of
-[design §13](design.md#13-open-questions-for-the-owner) are answered: the
-answers decide whether the extension comes next at all.
+Adapted from the `pkg-roadmap` skill for R packages.
 
 ## CI policy
 
 - **`quick`**, the default: lint, and the tests on Linux with the newest
   supported DuckDB. Under five minutes.
-- **`full`**: every supported platform and DuckDB version, plus the other
-  repository's suite against this build once both exist (design §15). A stage
-  is `full` only for the reason it gives.
+- **`full`**: Linux, macOS and Windows, with every supported Python and DuckDB.
+  Only the three closing stages need it.
 
 ## Stages
 
 | Stage | Title | Repository | CI | Issue | Pull request | Done |
 | --- | --- | --- | --- | --- | --- | --- |
 | 0 | [Kill experiment](#stage-0--kill-experiment) | py-duckmut | quick | [#2](https://github.com/pedrobtz/duckmut/issues/2) | [#2](https://github.com/pedrobtz/py-duckmut/pull/2), [#3](https://github.com/pedrobtz/py-duckmut/pull/3), [#4](https://github.com/pedrobtz/py-duckmut/pull/4), [#5](https://github.com/pedrobtz/py-duckmut/pull/5), [#6](https://github.com/pedrobtz/py-duckmut/pull/6) | 2026-12-28 |
-| 1 | [Extension skeleton](#stage-1--extension-skeleton) | duckmut | full | | | |
-| 2 | [Record mode](#stage-2--record-mode) | duckmut | quick | | | |
-| 3 | [Mutate mode](#stage-3--mutate-mode) | duckmut | full | | | |
-| 4 | [Remaining operators](#stage-4--remaining-operators) | duckmut | quick | | | |
-| 5 | [pytest plugin](#stage-5--pytest-plugin) | py-duckmut | quick | | | |
-| 6 | [Filters and xdist](#stage-6--filters-and-xdist) | both | quick | | | |
-| 7 | [Full CI](#stage-7--full-ci) | both | full | | | |
-| 8 | [v0.1.0 readiness](#stage-8--v010-readiness) | both | full | | | |
-| 9 | [Review](#stage-9--review) | both | full | | | |
+| 1 | [Quieter operators](#stage-1--quieter-operators) | py-duckmut | quick | [#5](https://github.com/pedrobtz/duckmut/issues/5) | | |
+| 2 | [Record mode](#stage-2--record-mode) | py-duckmut | quick | [#6](https://github.com/pedrobtz/duckmut/issues/6) | | |
+| 3 | [Mutate and report](#stage-3--mutate-and-report) | py-duckmut | quick | [#7](https://github.com/pedrobtz/duckmut/issues/7) | | |
+| 4 | [Remaining operators](#stage-4--remaining-operators) | py-duckmut | quick | [#8](https://github.com/pedrobtz/duckmut/issues/8) | | |
+| 5 | [Parallel runs](#stage-5--parallel-runs) | py-duckmut | quick | [#9](https://github.com/pedrobtz/duckmut/issues/9) | | |
+| 6 | [Full CI](#stage-6--full-ci) | py-duckmut | full | [#10](https://github.com/pedrobtz/duckmut/issues/10) | | |
+| 7 | [v0.1.0 readiness](#stage-7--v010-readiness) | py-duckmut | full | [#11](https://github.com/pedrobtz/duckmut/issues/11) | | |
+| 8 | [Review](#stage-8--review) | py-duckmut | full | [#12](https://github.com/pedrobtz/duckmut/issues/12) | | |
 
 ## Stage 0 — Kill experiment
 
@@ -103,207 +95,240 @@ any C++ is written.
 [§5](design.md#5-two-places-to-mutate) Layer A,
 [§7](design.md#7-invalid-and-equivalent-mutants).
 
-## Stage 1 — Extension skeleton
+## Stage 1 — Quieter operators
 
-**CI.** `full — first C++, and the supported platforms and versions are fixed
-here`.
-
-**Goal.** An extension that loads everywhere it must and changes nothing.
-
-**Work.** DuckDB's C++ extension template with DuckDB as a submodule; CI on
-the versions chosen; the settings and `duckmut_contract()` of design §15; a
-pre-optimise hook that only observes. A spike lists which query forms reach
-the hook: prepared statements, views, Python relations, CTEs, and
-`EXPLAIN`.
-
-**Tests.**
-
-- Off means off: serialised plans of the TPC-H and TPC-DS queries equal those
-  of the same DuckDB without the extension.
-- Contract version and settings: SQL tests with written-out answers.
-- Each query form: a counter in the hook goes up by the number of statements
-  run.
-
-**Exit criteria.** Tests pass on every supported platform and version, and
-the spike's table is in the design. A form that never reaches the hook is
-either out of scope in §2 or stops the stage.
-
-**Design.** [§5](design.md#5-two-places-to-mutate) Layer B,
-[§15](design.md#15-repositories-and-the-contract-between-them).
-
-## Stage 2 — Record mode
+**Issue.** [#5](https://github.com/pedrobtz/duckmut/issues/5), sub-issue of
+[v0.1.0](https://github.com/pedrobtz/duckmut/issues/1).
 
 **CI.** `quick`.
 
-**Goal.** For each query, the extension lists its mutation points under
-stable names.
+**Goal.** The mutator is part of the package, and no longer makes the mutants
+Stage 0 showed to be pointless.
 
-**Work.** Record mode, the mutation-points table, mutant naming, and source
-locations.
+**Work.**
 
-**Tests.**
-
-- Points: compared with Layer A's for the Stage 0 queries, where both apply;
-  each difference is listed with its reason.
-- Names: equal across two processes and two connections.
-- Locations: the text at each location contains the construct named.
-
-**Exit criteria.** The tests above pass, and a survivor's location and
-description are readable without the plan, judged on ten examples by the
-maintainer.
-
-**Design.** [§6](design.md#6-the-run).
-
-## Stage 3 — Mutate mode
-
-**CI.** `full — it edits plans in memory, so sanitizers and every DuckDB
-version must agree before more operators build on it`.
-
-**Goal.** One setting applies exactly one Clause or Operator mutation.
-
-**Work.** Mutate mode and the first two operator families, each with its
-"cannot change the result" rule. The rules that read `NOT NULL`, keys and
-foreign keys come here, not later: Stage 0 showed that comparing plans catches
-almost no equivalent mutant.
+- Move the mutator from `layer_a/` into `pytest_duckmut`. `layer_a/` keeps the
+  experiment and imports it, so its results stay reproducible.
+- `NULL` as a value: only where an operand can be `NULL` and the difference
+  can leave the filter.
+- `UNION` to `UNION ALL`: not where duplicates are ignored, such as under an
+  `EXCEPT`. `LEFT` to `INNER`: not where a declared foreign key and `NOT NULL`
+  guarantee a match.
+- Inserting a `DISTINCT` and dropping a `GROUP BY` key: off by default.
+- The rules read declared constraints only, never the rows in a table: weak
+  test data must not hide a mutant.
 
 **Tests.**
 
-- Each operator: a query and table with a hand-written differing result, and
-  one where its rule must refuse.
-- Agreement: for mutants both layers can make, the results equal Layer A's
-  on the same data.
+- Each rule: a query where it must refuse and a near twin where it must not,
+  with both results written out by hand, in `tests/test_operators.py`.
 - Each schema rule: the same query with and without the constraint, refused
-  only with it.
-- Off means off, as in Stage 1, after a mutant has been set and cleared.
-- An unknown mutant name is an error, not a silent original run.
+  only with it, in `tests/test_operators.py`.
+- No rule reads data: the same mutants on empty and on filled tables, in
+  `tests/test_operators.py`.
+- Against Stage 0's evidence, in `tests/test_evidence.py`: no mutant that a
+  test killed, and none labelled a real hole, is refused as equivalent. What
+  is off by default is counted apart.
 
-**Exit criteria.** The tests above pass, also under ASan and UBSan.
+**Exit criteria.**
 
-**Design.** [§4](design.md#4-mutation-operators).
-
-## Stage 4 — Remaining operators
-
-**CI.** `quick`.
-
-**Goal.** The v0.1.0 operator set is complete.
-
-**Work.** NULL, Identifier and window operators. `NULL` as a value is applied
-only where a column can be `NULL` and the difference can leave the filter.
-
-**Tests.**
-
-- Each operator: as in Stage 3.
-- SQLMutation's published examples: our mutants contain theirs, for the
-  families adopted.
-
-**Exit criteria.** The equivalent share on the Stage 0 sets is below Layer
-A's.
+- The tests above pass and were seen to fail.
+- The pull request gives, per set, how many survivors remain, and how many of
+  the 11 labelled equivalent are gone. The rules were written knowing those
+  11, so that count shows they work, not how well they generalise; Stage 4
+  measures that.
 
 **Design.** [§4](design.md#4-mutation-operators),
 [§7](design.md#7-invalid-and-equivalent-mutants).
 
-## Stage 5 — pytest plugin
+## Stage 2 — Record mode
+
+**Issue.** [#6](https://github.com/pedrobtz/duckmut/issues/6), sub-issue of
+[v0.1.0](https://github.com/pedrobtz/duckmut/issues/1).
+
+**CI.** `quick`.
+
+**Goal.** One run of a suite lists every mutation point its tests reach, and
+which tests reach it.
+
+**Work.**
+
+- The hook of design §6, on only when asked for, and removed afterwards.
+- Recording in the test body only. A view that a body's query reads is
+  recorded, wherever it was created.
+- Queries that cannot be mutated are counted and reported with the reason: not
+  a `SELECT`, a `SELECT` DuckDB will not serialise such as `PIVOT`, built with
+  relation methods, or run in a fixture.
+- Mutant names from the normalised query and the node's path.
+
+**Tests.** With pytest's `pytester`, in `tests/test_record.py`:
+
+- Without the option, DuckDB's methods are the original objects; with it, they
+  are again after the run.
+- Each way to run a query (`execute`, `sql`, `query`, `executemany`, a cursor,
+  the module's own functions, `from duckdb import connect`): recorded once,
+  with the results of the same suite without the plugin.
+- A query that reads a Python variable gives the same rows as without the
+  plugin.
+- A fixture's queries are not recorded; a view it creates is, for exactly the
+  tests that read it, also through another view.
+- Each kind of query that cannot be mutated is in the report, with its reason.
+- Names are the same in two processes.
+
+**Exit criteria.** The tests above pass, and the public project of Stage 0
+records with all 50 of its tests passing.
+
+**Design.** [§5](design.md#5-two-places-to-mutate) Layer A,
+[§6](design.md#6-the-run).
+
+## Stage 3 — Mutate and report
+
+**Issue.** [#7](https://github.com/pedrobtz/duckmut/issues/7), sub-issue of
+[v0.1.0](https://github.com/pedrobtz/duckmut/issues/1).
 
 **CI.** `quick`.
 
 **Goal.** One command scores a pytest suite and lists the survivors.
 
-**Work.** The connection hook, test naming, mutation on in the test body
-only, rerunning only the tests that reach a mutant, timeouts, the report,
-and the contract check on load.
+**Work.**
 
-**Tests.** With pytest's own `pytester`, on small suites written for it:
+- For each mutant, rerun only the tests recorded for it, with the query
+  replaced as it runs, or a temporary view in place of the real one.
+- Tests that do not pass twice in a row with nothing mutated are left out, and
+  named.
+- Verdicts: killed, query error, timeout, survived; invalid and trivially
+  equivalent mutants are dropped first.
+- The report: survivors by file, each with its line, the change and the tests
+  that reached it. An option sets the exit status from the score.
 
-- a planted weak suite reports exactly its known survivors, a strong one
-  none;
-- a fixture's queries never appear among the mutation points;
-- each mutant reruns exactly the tests recorded for it;
-- failure, query error and timeout are reported apart;
-- an unsupported contract version stops the run, naming both versions.
+**Tests.** With `pytester`, in `tests/test_mutate.py`:
 
-**Exit criteria.** The tests above pass, and one command completes on a
-public project whose Python tests use DuckDB, named in the pull request.
+- A planted weak suite reports exactly its known survivors, a strong one none.
+- Each mutant reruns exactly the tests recorded for it.
+- Failure, query error and timeout are reported apart.
+- A mutant leaves nothing behind: after it, the original query and view give
+  the original rows.
+- A test that fails on its second run is named and left out.
+
+**Exit criteria.** The tests above pass. On Stage 0's public project, every
+mutant that both make gets the verdict recorded in Stage 0, or the difference
+is explained in the pull request.
 
 **Design.** [§6](design.md#6-the-run),
-[§15](design.md#15-repositories-and-the-contract-between-them).
+[§7](design.md#7-invalid-and-equivalent-mutants).
 
-## Stage 6 — Filters and xdist
+## Stage 4 — Remaining operators
+
+**Issue.** [#8](https://github.com/pedrobtz/duckmut/issues/8), sub-issue of
+[v0.1.0](https://github.com/pedrobtz/duckmut/issues/1).
 
 **CI.** `quick`.
 
-**Goal.** Mutants that cannot be killed are dropped, and parallel runs are
-safe.
+**Goal.** The v0.1.0 operator set is complete, and its noise is measured on
+code it was not written against.
 
-**Work.** The invalid and trivially-equivalent filters in the extension;
-`pytest-xdist` support.
+**Work.** The window operators, and constant ± 1 from the Identifier family.
+Replacing a column by another needs types, so it waits. Then a fresh sample of
+50 survivors, from a project Stage 0 did not use, labelled as before.
 
 **Tests.**
 
-- Filters: the known-equivalent and known-different pairs of Stage 0.
-- Dropped mutants: none gives a different result on the Stage 0 data.
-- `xdist`: the same mutants and verdicts with one worker and with four.
+- Each operator: as in Stage 1.
+- SQLMutation's published examples: our mutants contain theirs, for the
+  families adopted, in `tests/test_sqlmutation.py`.
 
-**Exit criteria.** The tests above pass.
+**Exit criteria.** The tests above pass. In the fresh sample fewer than one in
+four is equivalent, or the operators at fault are off by default. The
+maintainer checks the labels.
 
-**Design.** [§7](design.md#7-invalid-and-equivalent-mutants).
+**Design.** [§4](design.md#4-mutation-operators).
 
-## Stage 7 — Full CI
+## Stage 5 — Parallel runs
+
+**Issue.** [#9](https://github.com/pedrobtz/duckmut/issues/9), sub-issue of
+[v0.1.0](https://github.com/pedrobtz/duckmut/issues/1).
+
+**CI.** `quick`.
+
+**Goal.** `pytest-xdist` makes a run faster and changes nothing else.
+
+**Work.** Share the mutants among workers, and join their results.
+
+**Tests.** The same mutants and verdicts with no worker, one and four, in
+`tests/test_xdist.py`. A worker that dies leaves its mutant reported as not
+judged, never as survived.
+
+**Exit criteria.** The tests above pass, and the pull request gives the time
+for the public project with one worker and with four.
+
+**Design.** [§6](design.md#6-the-run).
+
+## Stage 6 — Full CI
+
+**Issue.** [#10](https://github.com/pedrobtz/duckmut/issues/10), sub-issue of
+[v0.1.0](https://github.com/pedrobtz/duckmut/issues/1).
 
 **CI.** `full`.
 
-**Goal.** Both repositories are green on everything they claim to support.
+**Goal.** The plugin is green on everything it claims to support.
 
-**Work.** No features. Fix what the full profile, the sanitizers and the
-cross-repository runs of design §15 find. Inject faults from a tested
-project's bug history and check that each has a matching mutant.
+**Work.** No features. Fix what the full matrix finds. Take ten faults from
+the history of tested projects and check that each has a matching mutant.
 
-**Tests.** No new behaviour. The seeded faults are the oracle for the
-operator set.
+**Tests.** The seeded faults are the oracle for the operator set.
 
-**Exit criteria.** `full` is green on both default branches. Each seeded
-fault has a mutant or a filed issue.
+**Exit criteria.** `full` is green on `main`. Each seeded fault has a mutant
+or a filed issue.
 
 **Design.** [§10](design.md#10-testing-duckmut-itself).
 
-## Stage 8 — v0.1.0 readiness
+## Stage 7 — v0.1.0 readiness
+
+**Issue.** [#11](https://github.com/pedrobtz/duckmut/issues/11), sub-issue of
+[v0.1.0](https://github.com/pedrobtz/duckmut/issues/1).
 
 **CI.** `full`.
 
-**Goal.** Both halves could be released as they stand.
+**Goal.** The plugin could be released as it stands.
 
-**Work.** User documentation, changelogs, version 0.1.0, the community
-extension descriptor, a PyPI release workflow, and a TestPyPI upload.
+**Work.** User documentation, including what is not mutated; the changelog;
+version 0.1.0; a PyPI release workflow, and a TestPyPI upload once the
+maintainer has set up the account.
 
-**Tests.** The commands in both READMEs, run in a clean environment, print
-what the READMEs show.
+**Tests.** The README's commands, run in a clean environment, print what it
+shows.
 
-**Exit criteria.** `full` is green on the merge commits, and the TestPyPI
+**Exit criteria.** `full` is green on the merge commit, and the TestPyPI
 package installs and runs.
 
 **Design.** [§15](design.md#15-repositories-and-the-contract-between-them).
 
-## Stage 9 — Review
+## Stage 8 — Review
+
+**Issue.** [#12](https://github.com/pedrobtz/duckmut/issues/12), sub-issue of
+[v0.1.0](https://github.com/pedrobtz/duckmut/issues/1).
 
 **CI.** `full`.
 
 **Goal.** The release candidate has been reviewed as a whole.
 
-**Work.** A critical review of code, tests and documentation in both
-repositories. Its blocking and required findings become sub-issues.
+**Work.** A critical review of code, tests and documentation. Its blocking and
+required findings become sub-issues.
 
 **Tests.** Each bug fixed gets a test that failed before the fix.
 
-**Exit criteria.** Every blocking and required finding is closed and `full`
-is green on both default branches. Submitting to the community registry and
-PyPI follows, when the maintainer says so.
+**Exit criteria.** Every blocking and required finding is closed and `full` is
+green on `main`. Publishing to PyPI follows, when the maintainer says so.
 
 ## After 0.1.0
 
-- [§8](design.md#8-later-data-that-kills), data that kills: a second product.
+- [§8](design.md#8-later-data-that-kills), data that kills: the next product.
   Its target is to kill at least half of Stage 0's non-equivalent survivors.
-  Question 2 of §13 could move it ahead of Stage 5.
-- [§9](design.md#9-other-drivers), the `testthat`, dbt and SQL drivers: each
-  needs a stable contract first.
+- [§5](design.md#5-two-places-to-mutate) Layer B, the C++ extension: only if
+  queries the plugin cannot see turn out to matter. Record mode counts them.
+  Its stages are in this file's
+  [last version before the change](https://github.com/pedrobtz/duckmut/blob/f9d325279acb292d8f4bf5462106f9cf6669d368/.agents/roadmap.md).
+- [§9](design.md#9-other-drivers), the `testthat`, dbt and SQL drivers.
 - [§2](design.md#2-scope), the kill matrix and mutating `INSERT`, `CREATE
   TABLE AS` and `MERGE`: not needed to score query tests.
 
@@ -311,7 +336,7 @@ PyPI follows, when the maintainer says so.
 
 All are in [§13](design.md#13-open-questions-for-the-owner).
 
-- Questions 2 and 3 block everything after Stage 0.
-- Questions 7 and 8 block Stage 1, if question 3 is answered with C++.
-- Question 4 was settled with a public project in place of the maintainer's.
+- Question 8 blocks Stage 6: DuckDB 2.x only, or 1.4 LTS too. Until then the
+  plugin needs 2.x, as Layer A does, and says so on older versions.
+- Question 7 is about the extension, and waits with it.
 - Questions 5 and 6 block nothing in v0.1.0.
