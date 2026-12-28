@@ -137,6 +137,16 @@ covers them: window frame bounds (`ROWS` ↔ `RANGE`, a bound ± 1),
 `PARTITION BY` column dropped, `lag` ↔ `lead`, `QUALIFY` removed,
 `ASOF` join inequality, `rank` ↔ `dense_rank` ↔ `row_number`.
 
+**Built in Stage 4** (2026-12-29), with these choices:
+
+- `rank` ↔ `dense_rank` ↔ `row_number` and `ROWS` ↔ `RANGE` are off by default.
+  They matter only where rows tie, and on Stage 0's public project no test
+  noticed any of the 9. That is little evidence; the sample of Stage 4 is a
+  second look.
+- A constant changes by one in one direction only, the one that a changed
+  comparison does not already cover. Integers only: dates and decimals wait.
+- `ASOF ... USING` is not covered.
+
 Each operator has a name, a plan-node type it applies to, and a rule
 that says when it cannot change the result. `ORDER BY` reversal under a
 `LIMIT`-free subquery is one such rule; applying it there only produces
@@ -271,6 +281,9 @@ tests that reach them, not mutants × suite.
 - **Files.** DuckDB cannot write the plan of a query that reads a CSV or
   Parquet file, so the check above finds nothing there, and equivalent mutants
   show as survivors: 11 on Stage 0's public project (Stage 3, 2026-12-28).
+  Since Stage 4 (2026-12-29) the plans are compared with an empty table in
+  place of each file, which finds all 11. Where the stand-in could mean
+  something else, no mutant is dropped.
 - **Equivalent under the schema.** `LEFT` → `INNER` is equivalent when a
   foreign key and `NOT NULL` guarantee a match. The operator rules of §4
   read declared constraints and skip these.
