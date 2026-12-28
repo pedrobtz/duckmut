@@ -23,7 +23,7 @@ Adapted from the `pkg-roadmap` skill for R packages.
 | 0 | [Kill experiment](#stage-0--kill-experiment) | py-duckmut | quick | [#2](https://github.com/pedrobtz/duckmut/issues/2) | [#2](https://github.com/pedrobtz/py-duckmut/pull/2), [#3](https://github.com/pedrobtz/py-duckmut/pull/3), [#4](https://github.com/pedrobtz/py-duckmut/pull/4), [#5](https://github.com/pedrobtz/py-duckmut/pull/5), [#6](https://github.com/pedrobtz/py-duckmut/pull/6) | 2026-12-28 |
 | 1 | [Quieter operators](#stage-1--quieter-operators) | py-duckmut | quick | [#5](https://github.com/pedrobtz/duckmut/issues/5) | [#9](https://github.com/pedrobtz/py-duckmut/pull/9) | 2026-12-28 |
 | 2 | [Record mode](#stage-2--record-mode) | py-duckmut | quick | [#6](https://github.com/pedrobtz/duckmut/issues/6) | [#10](https://github.com/pedrobtz/py-duckmut/pull/10) | 2026-12-28 |
-| 3 | [Mutate and report](#stage-3--mutate-and-report) | py-duckmut | quick | [#7](https://github.com/pedrobtz/duckmut/issues/7) | | |
+| 3 | [Mutate and report](#stage-3--mutate-and-report) | py-duckmut | quick | [#7](https://github.com/pedrobtz/duckmut/issues/7) | [#11](https://github.com/pedrobtz/py-duckmut/pull/11) | 2026-12-28 |
 | 4 | [Remaining operators](#stage-4--remaining-operators) | py-duckmut | quick | [#8](https://github.com/pedrobtz/duckmut/issues/8) | | |
 | 5 | [Parallel runs](#stage-5--parallel-runs) | py-duckmut | quick | [#9](https://github.com/pedrobtz/duckmut/issues/9) | | |
 | 6 | [Full CI](#stage-6--full-ci) | py-duckmut | full | [#10](https://github.com/pedrobtz/duckmut/issues/10) | | |
@@ -193,7 +193,7 @@ records with all 50 of its tests passing.
 **Work.**
 
 - For each mutant, rerun only the tests recorded for it, with the query
-  replaced as it runs, or a temporary view in place of the real one.
+  replaced as it runs, and a changed view written into the queries that read it.
 - Tests that do not pass twice in a row with nothing mutated are left out, and
   named.
 - Verdicts: killed, query error, timeout, survived; invalid and trivially
@@ -236,12 +236,15 @@ code it was not written against.
 
 **Work.** The window operators, and constant ± 1 from the Identifier family.
 Replacing a column by another needs types, so it waits. `INNER` to `LEFT` gets
-the foreign-key rule that `LEFT` to `INNER` has. Then a fresh sample of
+the foreign-key rule that `LEFT` to `INNER` has. The equivalence check also works
+for queries and views that read CSV or Parquet files. Then a fresh sample of
 50 survivors, from a project Stage 0 did not use, labelled as before.
 
 **Tests.**
 
 - Each operator: as in Stage 1.
+- Files: the known-equivalent and known-different pairs of Stage 0, over a CSV
+  and a Parquet file, in `tests/test_filters.py`.
 - SQLMutation's published examples: our mutants contain theirs, for the
   families adopted, in `tests/test_sqlmutation.py`.
 

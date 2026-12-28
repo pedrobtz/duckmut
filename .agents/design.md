@@ -167,6 +167,9 @@ Probed on 2026-12-28 with DuckDB 2.0.1:
 - A temporary view of the same name takes the place of a view, also for
   `main.v` and for views that read it. Dropping it restores the original.
   A view can thus be mutated without changing the user's database.
+  **Not used** (Stage 3, 2026-12-28): a relation runs its query each time it is
+  read, so one read after the view was dropped gave the original's rows, a false
+  "survived". The changed view is written into the query that reads it instead.
 - `json_serialize_sql` keeps parameters (`?` comes back as `$1`), and refuses
   `CREATE VIEW`, `CREATE TABLE AS`, `INSERT` and `PIVOT`.
 
@@ -234,6 +237,11 @@ pattern for SQL files or schemas. A view that a test body reads is mutated
 wherever it was created (added 2026-12-28): both real projects of Stage 0
 keep the SQL under test in views or models, not in the test.
 
+**One DuckDB thread** while tests are judged (added 2026-12-28). With several,
+rows without an `ORDER BY` come in any order: 34 of 866 verdicts on Stage 0's
+public project depended on it, and some changed from run to run. With one, two
+full runs agreed on all 866. The suite's own run keeps its setting.
+
 **Comparing results** is the test's job in v0.1.0. Where duckmut
 compares results itself (§8), it compares multisets unless the query
 ends in `ORDER BY`, and floating-point aggregates within a tolerance.
@@ -260,6 +268,9 @@ tests that reach them, not mutants × suite.
   `disabled_optimizers = 'statistics_propagation'` they differ in every
   case tried, and `c > 1` and `1 < c` still match. The check must run
   with that optimiser off; whether others depend on data is open.
+- **Files.** DuckDB cannot write the plan of a query that reads a CSV or
+  Parquet file, so the check above finds nothing there, and equivalent mutants
+  show as survivors: 11 on Stage 0's public project (Stage 3, 2026-12-28).
 - **Equivalent under the schema.** `LEFT` → `INNER` is equivalent when a
   foreign key and `NOT NULL` guarantee a match. The operator rules of §4
   read declared constraints and skip these.
