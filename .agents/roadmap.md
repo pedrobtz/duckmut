@@ -27,7 +27,7 @@ answers decide whether the extension comes next at all.
 
 | Stage | Title | Repository | CI | Issue | Pull request | Done |
 | --- | --- | --- | --- | --- | --- | --- |
-| 0 | [Kill experiment](#stage-0--kill-experiment) | py-duckmut | quick | [#2](https://github.com/pedrobtz/duckmut/issues/2) | | |
+| 0 | [Kill experiment](#stage-0--kill-experiment) | py-duckmut | quick | [#2](https://github.com/pedrobtz/duckmut/issues/2) | [#2](https://github.com/pedrobtz/py-duckmut/pull/2), [#3](https://github.com/pedrobtz/py-duckmut/pull/3), [#4](https://github.com/pedrobtz/py-duckmut/pull/4), [#5](https://github.com/pedrobtz/py-duckmut/pull/5), [#6](https://github.com/pedrobtz/py-duckmut/pull/6) | 2026-12-28 |
 | 1 | [Extension skeleton](#stage-1--extension-skeleton) | duckmut | full | | | |
 | 2 | [Record mode](#stage-2--record-mode) | duckmut | quick | | | |
 | 3 | [Mutate mode](#stage-3--mutate-mode) | duckmut | full | | | |
