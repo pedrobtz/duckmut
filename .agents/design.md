@@ -3,8 +3,13 @@
 Adopted from [RFC 0094](https://github.com/pedrobtz/packages/blob/c1497b1da2c13902e50ea6e7f159a3ba68669db3/rfcs/not-started/0094-duckmut-mutation-testing-for-duckdb-queries.md)
 on 2026-12-28. This file is the single source of truth for the design of
 both `duckmut` and `pytest-duckmut`. Both repositories were created that
-day, ahead of the order in §11 and §15; the Stage 0 gate on writing C++ is
-unchanged.
+day, ahead of the order in §11 and §15.
+
+**Decided by the maintainer on 2026-12-28, after Stage 0 passed:** v0.1.0 is a
+Python plugin on Layer A (§5), because Stage 0 found real holes in two real
+projects from the SQL text alone; and it scores existing tests before anything
+generates data, because generating data needs the list of survivors. Where a
+section describes the extension, it describes what may come later.
 
 - **Status:** Proposed, and conditional. New packages are paused since
   27 December 2026 ([triage](https://github.com/pedrobtz/packages/blob/main/rfcs/triage-2026-12-26.md)), so this RFC starts
@@ -48,8 +53,8 @@ It measures tests of SQL. It does not test DuckDB.
 
 - `SELECT` queries, including CTEs, subqueries, joins, grouping,
   aggregates, set operations and window functions.
-- Mutation inside the engine, selected by a setting, with no change to
-  the query text or to the test code.
+- Mutation of the query as the test runs it, with no change to the project's
+  SQL files or to the test code. (Until 2026-12-28: inside the engine.)
 - A pytest plugin: one command, a list of survivors with a SQL diff.
 - A map from each test to the mutation points it reaches, so that a
   mutant reruns only the tests that can kill it.
@@ -145,6 +150,23 @@ into SQL. A mutant is one edited node. This needs no extension and no
 C++, which is why Stage 0 uses it. Its limits: `SELECT` only, and the
 tree is unbound, so column types and nullability must be read from the
 catalog. It also sees only the queries whose text the driver can get at.
+This is the v0.1.0 design (decided 2026-12-28).
+
+Probed on 2026-12-28 with DuckDB 2.0.1:
+
+- `DuckDBPyConnection` accepts replaced methods, so the driver can wrap
+  `execute`, `sql`, `query` and `executemany` on the class itself. Cursors
+  are covered, and tests keep the real connection type. The module's own
+  functions need wrapping too.
+- Steps added with relation methods, such as `.filter('a > 0')`, never pass
+  through a wrapped call. They are not mutated, and are reported as such.
+- A wrapper adds a Python frame, which hides the caller's variables from
+  DuckDB (`SELECT * FROM df`). `python_scan_all_frames = true` restores them.
+- A temporary view of the same name takes the place of a view, also for
+  `main.v` and for views that read it. Dropping it restores the original.
+  A view can thus be mutated without changing the user's database.
+- `json_serialize_sql` keeps parameters (`?` comes back as `$1`), and refuses
+  `CREATE VIEW`, `CREATE TABLE AS`, `INSERT` and `PIVOT`.
 
 **Layer B, the logical plan.** An optimizer extension's pre-optimise
 hook receives the bound logical plan before DuckDB's own optimisers and
@@ -159,7 +181,8 @@ SET duckmut_mutant = 'a41f:17';
 
 The query text never changes, so every front end is covered at once.
 Types are known, so identifier replacement can stay type-correct. This
-is the v0.1.0 design.
+was the v0.1.0 design until 2026-12-28; it now waits until queries that
+Layer A cannot see turn out to matter.
 
 Layer B's cost is the report. A plan node is not SQL, and a survivor
 must be shown as a change the author recognises. The plan keeps each
@@ -174,6 +197,11 @@ scalar and table functions only, so Rust, Go or C alone cannot reach
 the plan.
 
 ## 6. The run
+
+Written for the extension. In v0.1.0 (decided 2026-12-28) the steps are the
+same, but the driver does the extension's part: it wraps DuckDB's methods
+instead of loading anything, keeps the mutation points itself, and swaps the
+query or view instead of setting `duckmut_mutant`.
 
 1. **Hook.** The driver makes every DuckDB connection opened by the
    tests load the extension. In pytest that is a wrapper around
@@ -200,7 +228,9 @@ different hashes; the driver can tag those by call site instead.
 **Scope of mutation.** Fixture queries that create and load tables must
 not be mutated. The driver turns mutation on for the test body only,
 using pytest's setup, call and teardown phases, and takes an include
-pattern for SQL files or schemas.
+pattern for SQL files or schemas. A view that a test body reads is mutated
+wherever it was created (added 2026-12-28): both real projects of Stage 0
+keep the SQL under test in views or models, not in the test.
 
 **Comparing results** is the test's job in v0.1.0. Where duckmut
 compares results itself (§8), it compares multisets unless the query
@@ -326,7 +356,11 @@ What it taught, for §4 and §7:
 - **DuckDB's C++ API moves.** It is tied to internals and changes
   between releases, so each DuckDB release costs maintenance. Supporting
   the current release and the LTS only limits it.
-- **The hook may not suffice.** It was not confirmed from source that
+- **Python sees less than the engine.** Relation methods, and queries run by
+  other libraries on their own connections, are missed (added 2026-12-28).
+  Record mode counts what it can see and cannot mutate, which is the evidence
+  for or against Layer B.
+- **The hook may not suffice.** Applies to Layer B. It was not confirmed from source that
   the pre-optimise hook sees every query form that matters (prepared
   statements, relations built through the Python API, views expanded
   before or after). Stage 2 finds out.
@@ -344,10 +378,11 @@ What it taught, for §4 and §7:
 1. Does this start at all while new packages are paused, or wait as a
    written idea?
 2. Which comes first after Stage 0: scoring existing tests (§6) or
-   generating killing data (§8)?
+   generating killing data (§8)? **Scoring** (2026-12-28).
 3. Extension in C++ on the unstable API, or stay at Layer A in Python
-   and accept SQL-text-only coverage?
-4. Which query set of yours is the Stage 0 subject?
+   and accept SQL-text-only coverage? **Python** (2026-12-28).
+4. Which query set of yours is the Stage 0 subject? **A public project
+   instead** (2026-12-28).
 5. Is an R driver in scope early, given `qak`, `zulake` and `zutable`?
 6. Should the operator set also be offered for `zutable` plans, with
    duckmut's catalogue as a shared specification?
@@ -368,6 +403,10 @@ crates.io were not checked.
 | `dazmut` | in the `daz*` Python family | hides DuckDB; fits only if the Python driver is the product |
 
 ## 15. Repositories and the contract between them
+
+Since 2026-12-28 this section applies to v0.1.0 only as far as it names the
+repositories and `pytest-duckmut` on PyPI. The plugin holds the mutation logic,
+and there is no contract until there is an extension.
 
 Two repositories, because the two halves build, release and are
 consumed differently:
