@@ -161,7 +161,9 @@ Probed on 2026-12-28 with DuckDB 2.0.1:
 - Steps added with relation methods, such as `.filter('a > 0')`, never pass
   through a wrapped call. They are not mutated, and are reported as such.
 - A wrapper adds a Python frame, which hides the caller's variables from
-  DuckDB (`SELECT * FROM df`). `python_scan_all_frames = true` restores them.
+  DuckDB (`SELECT * FROM df`). `python_scan_all_frames = true` restores them;
+  Stage 2 instead calls DuckDB from a line that has the caller's variables, so
+  no setting changes.
 - A temporary view of the same name takes the place of a view, also for
   `main.v` and for views that read it. Dropping it restores the original.
   A view can thus be mutated without changing the user's database.
