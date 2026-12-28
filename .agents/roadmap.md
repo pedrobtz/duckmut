@@ -21,7 +21,7 @@ Adapted from the `pkg-roadmap` skill for R packages.
 | Stage | Title | Repository | CI | Issue | Pull request | Done |
 | --- | --- | --- | --- | --- | --- | --- |
 | 0 | [Kill experiment](#stage-0--kill-experiment) | py-duckmut | quick | [#2](https://github.com/pedrobtz/duckmut/issues/2) | [#2](https://github.com/pedrobtz/py-duckmut/pull/2), [#3](https://github.com/pedrobtz/py-duckmut/pull/3), [#4](https://github.com/pedrobtz/py-duckmut/pull/4), [#5](https://github.com/pedrobtz/py-duckmut/pull/5), [#6](https://github.com/pedrobtz/py-duckmut/pull/6) | 2026-12-28 |
-| 1 | [Quieter operators](#stage-1--quieter-operators) | py-duckmut | quick | [#5](https://github.com/pedrobtz/duckmut/issues/5) | | |
+| 1 | [Quieter operators](#stage-1--quieter-operators) | py-duckmut | quick | [#5](https://github.com/pedrobtz/duckmut/issues/5) | [#9](https://github.com/pedrobtz/py-duckmut/pull/9) | 2026-12-28 |
 | 2 | [Record mode](#stage-2--record-mode) | py-duckmut | quick | [#6](https://github.com/pedrobtz/duckmut/issues/6) | | |
 | 3 | [Mutate and report](#stage-3--mutate-and-report) | py-duckmut | quick | [#7](https://github.com/pedrobtz/duckmut/issues/7) | | |
 | 4 | [Remaining operators](#stage-4--remaining-operators) | py-duckmut | quick | [#8](https://github.com/pedrobtz/duckmut/issues/8) | | |
@@ -228,7 +228,8 @@ is explained in the pull request.
 code it was not written against.
 
 **Work.** The window operators, and constant ± 1 from the Identifier family.
-Replacing a column by another needs types, so it waits. Then a fresh sample of
+Replacing a column by another needs types, so it waits. `INNER` to `LEFT` gets
+the foreign-key rule that `LEFT` to `INNER` has. Then a fresh sample of
 50 survivors, from a project Stage 0 did not use, labelled as before.
 
 **Tests.**
