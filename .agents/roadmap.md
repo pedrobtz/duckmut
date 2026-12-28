@@ -22,7 +22,7 @@ Adapted from the `pkg-roadmap` skill for R packages.
 | --- | --- | --- | --- | --- | --- | --- |
 | 0 | [Kill experiment](#stage-0--kill-experiment) | py-duckmut | quick | [#2](https://github.com/pedrobtz/duckmut/issues/2) | [#2](https://github.com/pedrobtz/py-duckmut/pull/2), [#3](https://github.com/pedrobtz/py-duckmut/pull/3), [#4](https://github.com/pedrobtz/py-duckmut/pull/4), [#5](https://github.com/pedrobtz/py-duckmut/pull/5), [#6](https://github.com/pedrobtz/py-duckmut/pull/6) | 2026-12-28 |
 | 1 | [Quieter operators](#stage-1--quieter-operators) | py-duckmut | quick | [#5](https://github.com/pedrobtz/duckmut/issues/5) | [#9](https://github.com/pedrobtz/py-duckmut/pull/9) | 2026-12-28 |
-| 2 | [Record mode](#stage-2--record-mode) | py-duckmut | quick | [#6](https://github.com/pedrobtz/duckmut/issues/6) | | |
+| 2 | [Record mode](#stage-2--record-mode) | py-duckmut | quick | [#6](https://github.com/pedrobtz/duckmut/issues/6) | [#10](https://github.com/pedrobtz/py-duckmut/pull/10) | 2026-12-28 |
 | 3 | [Mutate and report](#stage-3--mutate-and-report) | py-duckmut | quick | [#7](https://github.com/pedrobtz/duckmut/issues/7) | | |
 | 4 | [Remaining operators](#stage-4--remaining-operators) | py-duckmut | quick | [#8](https://github.com/pedrobtz/duckmut/issues/8) | | |
 | 5 | [Parallel runs](#stage-5--parallel-runs) | py-duckmut | quick | [#9](https://github.com/pedrobtz/duckmut/issues/9) | | |
@@ -198,8 +198,12 @@ records with all 50 of its tests passing.
   named.
 - Verdicts: killed, query error, timeout, survived; invalid and trivially
   equivalent mutants are dropped first.
-- The report: survivors by file, each with its line, the change and the tests
-  that reached it. An option sets the exit status from the score.
+- Names that do not change with pytest's temporary folder. Stage 2 found that a
+  view over a file in it gets new names on each run.
+- Lines for views: DuckDB keeps a view's text on one line, so the line comes
+  from the `CREATE VIEW` the suite ran, or is left out.
+- The report: survivors by query or view, each with its line, the change and the
+  tests that reached it. An option sets the exit status from the score.
 
 **Tests.** With `pytester`, in `tests/test_mutate.py`:
 
@@ -209,6 +213,9 @@ records with all 50 of its tests passing.
 - A mutant leaves nothing behind: after it, the original query and view give
   the original rows.
 - A test that fails on its second run is named and left out.
+- A view over a file in `tmp_path` has the same mutant names in two runs.
+- A view's survivor names the line of its `CREATE VIEW`, also from a `.sql` file
+  the suite read.
 
 **Exit criteria.** The tests above pass. On Stage 0's public project, every
 mutant that both make gets the verdict recorded in Stage 0, or the difference
