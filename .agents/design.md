@@ -349,6 +349,12 @@ What it taught, for §4 and §7:
   until it has a form that binds.
 - `UNION` to `UNION ALL` under an `EXCEPT` changes nothing.
 
+Stage 1 turned these into rules (2026-12-28). Of the 1040 survivors, 184 are
+refused as equivalent and 113 come from the two operators now off by default,
+which leaves 743. Of the 11 labelled equivalent, 8 are gone. No mutant that a
+test had killed is refused as equivalent. Leaving the two operators off costs
+2 killed mutants and one labelled hole.
+
 ## 12. Risks
 
 - **Survivors are noise.** If most are equivalent, nobody reads the
