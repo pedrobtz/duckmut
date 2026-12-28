@@ -292,6 +292,33 @@ The mutation logic is in the engine; a driver is a loop.
 Moved to [roadmap.md](roadmap.md) on 2026-12-28, which owns the stages and
 their exit criteria.
 
+**Stage 0 passed on 2026-12-28**, by the maintainer's decision. Of 1956
+mutants of three query sets, 1040 survived. 50 were read:
+
+| Sets | Read | Real hole | Equivalent | Neither |
+| --- | ---: | ---: | ---: | ---: |
+| all three | 50 | 34 | 11 | 5 |
+| without TPC-H | 33 | 20 | 8 | 5 |
+
+The sample holds fewer of the common operators than the survivors do.
+Weighted for that, and without TPC-H, about 47% are holes and 35%
+equivalent. The two real projects are public ones; the second stands in
+for the maintainer's own query set. Everything is in `py-duckmut`, under
+`layer_a/results/`.
+
+What it taught, for §4 and §7:
+
+- Comparing optimised plans found 12 equivalent mutants of 1956. It
+  cannot be the main filter; the operators' own rules have to be.
+- `NULL` as a value in a predicate: all 233 survived, and all five read were
+  equivalent. It must not be applied when both sides are known `NOT NULL`,
+  nor where it only turns `NULL` into false inside a filter.
+- Adding a `DISTINCT`: 113 of 115 survived; of five read, one was a hole.
+- Dropping a `GROUP BY` key: all 39, in the two sets that had any, were
+  invalid, because the key is also selected. The operator is left out
+  until it has a form that binds.
+- `UNION` to `UNION ALL` under an `EXCEPT` changes nothing.
+
 ## 12. Risks
 
 - **Survivors are noise.** If most are equivalent, nobody reads the
