@@ -1,0 +1,435 @@
+# RFC 0094: `duckmut`, mutation testing for queries that run on DuckDB
+
+Adopted from [RFC 0094](https://github.com/pedrobtz/packages/blob/c1497b1da2c13902e50ea6e7f159a3ba68669db3/rfcs/not-started/0094-duckmut-mutation-testing-for-duckdb-queries.md)
+on 2026-12-28. This file is the single source of truth for the design of
+both `duckmut` and `pytest-duckmut`. Both repositories were created that
+day, ahead of the order in §11 and §15; the Stage 0 gate on writing C++ is
+unchanged.
+
+- **Status:** Proposed, and conditional. New packages are paused since
+  27 December 2026 ([triage](https://github.com/pedrobtz/packages/blob/main/rfcs/triage-2026-12-26.md)), so this RFC starts
+  nothing. No repository is created and no C++ is written unless Stage 0
+  of §11 passes. Each question in §13 is the maintainer's.
+- **Date:** 2026-12-28.
+- **Packages:** `duckmut`, a DuckDB extension in C++, and
+  `pytest-duckmut`, a pytest plugin that drives it. Neither exists: on
+  2026-12-28 PyPI returned 404 for both names, and the DuckDB community
+  extension registry has no `duckmut` entry. The name is a working name
+  (§14). Outside the `zu*` family: it has no R package in v0.1.0. Two
+  repositories, created at different stages (§15).
+- **Source:** a web survey of 2026-12-28 of mutation testing and
+  property-based testing in R, Python, SQL and Spark (Appendix A). Papers
+  were read as abstracts and search excerpts, not in full. DuckDB's hooks
+  were read from its documentation and from third-party descriptions, not
+  from its source. Nothing was built and no query was mutated.
+- **Related:** RFC 0066 (`zusql`, parked) parses DuckDB's dialect and
+  could host the Stage 0 prototype for R. RFC 0036 and 0074 (`zutable`)
+  build query plans that the same operators could mutate. `zufuzz` is the
+  coverage-guided fuzzer for R packages; `dazdiff` compares two tables
+  value by value, which is the comparison §6 needs. `zusmt` and `zusat`
+  could later decide equivalence (§7). RFC 0081 (`zulake`) and RFC 0070
+  (`zuspark`) are where the queries under test live.
+
+## 1. What duckmut is
+
+> **It changes one thing in a query at a time, a join type, a comparison,
+> a `DISTINCT`, and reports which changes no test noticed.**
+
+The tests are not mutated. They run unchanged, once per mutant, against a
+query that DuckDB has altered inside the engine. A mutant that no test
+fails on is a hole: either the test data cannot tell the two queries
+apart, or the assertion does not look at what changed.
+
+It measures tests of SQL. It does not test DuckDB.
+
+## 2. Scope
+
+**In v0.1.0:**
+
+- `SELECT` queries, including CTEs, subqueries, joins, grouping,
+  aggregates, set operations and window functions.
+- Mutation inside the engine, selected by a setting, with no change to
+  the query text or to the test code.
+- A pytest plugin: one command, a list of survivors with a SQL diff.
+- A map from each test to the mutation points it reaches, so that a
+  mutant reruns only the tests that can kill it.
+- Detection of invalid mutants (the binder rejects them) and of trivially
+  equivalent mutants (the optimised plans are identical).
+
+**Later, when asked:**
+
+- Generated data that kills survivors, shrunk to a few rows (§8).
+- A kill matrix of test × mutant, with redundant tests and properties.
+- Drivers for `testthat` and for dbt unit tests (§9).
+- `INSERT ... SELECT`, `CREATE TABLE AS`, `MERGE`.
+
+**Never:**
+
+- Mutating Python, R or dbt Jinja. `mutmut`, `cosmic-ray`, `muttest` and
+  `mutator` do that.
+- Other engines. A query meant for Snowflake or Spark is mutated as
+  DuckDB understands it, and nothing more is claimed.
+- Finding bugs in DuckDB. SQLancer and the `sqlsmith` extension do that.
+- Proving a query correct.
+
+## 3. Position
+
+| | Mutates | Where | Maintained | Runs the tests |
+| --- | --- | --- | --- | --- |
+| SQLMutation (Oviedo, 2006) | SQL text | web service | yes, as TdRules | no |
+| X-Data (IIT Bombay) | SQL, and generates killing data | research code | unclear | n/a |
+| TRANSMUT-Spark | Spark RDD programs | Scala tool | research | yes |
+| `mutmut`, `cosmic-ray` | Python syntax | PyPI | yes | yes |
+| `muttest`, `mutator` | R syntax | CRAN | yes | yes |
+| `sqlsmith` (DuckDB core) | nothing: generates random queries | extension | yes | no |
+| `duckmut` | the query plan | DuckDB extension | — | yes |
+
+The survey found no tool that mutates relational operations in pandas,
+polars or dplyr code, and no DuckDB extension that mutates user queries.
+Generic mutation tools flip a `>` inside a filter but never touch
+`how="left"` or `na.rm = TRUE`. That is the gap.
+
+The engine-side design is what makes one tool cover several front ends.
+SQL strings, views, dbt models, `dbplyr` pipelines and Python relations
+all become a DuckDB plan before they run.
+
+## 4. Mutation operators
+
+Two published catalogues are the starting point, and Stage 0 decides
+which operators survive.
+
+**From SQLMutation** (Tuya, Suárez-Cabal and de la Riva, 2007), four
+families for `SELECT`:
+
+| Family | Changes | Examples |
+| --- | --- | --- |
+| Clause | the shape of the query | `INNER` ↔ `LEFT` ↔ `RIGHT` ↔ `FULL`; add or drop `DISTINCT`; `SUM` ↔ `AVG`, `MIN` ↔ `MAX`, `COUNT(x)` ↔ `COUNT(*)`; `UNION` ↔ `UNION ALL` ↔ `INTERSECT` ↔ `EXCEPT`; drop a `GROUP BY` column; reverse an `ORDER BY` |
+| Operator | an expression | `>` ↔ `>=` ↔ `=`; `AND` ↔ `OR`; `+` ↔ `-`; `BETWEEN` bounds; `LIKE` wildcards |
+| NULL | three-valued logic | `IS NULL` ↔ `IS NOT NULL`; treat `NULL` as a value in a predicate; drop a `COALESCE` |
+| Identifier | what is referred to | a column for another of the same type; a constant ± 1; a parameter for a constant |
+
+**From TRANSMUT-Spark** (de Souza Neto et al., 2022), which defines 15
+operators in two groups, on the data flow and on transformations. The
+ones that carry over to a relational plan: delete a filter, negate a
+filter, delete or swap two adjacent unary operators, swap the inputs of
+a non-commutative binary operator, insert or delete a distinct.
+
+**Added here**, because DuckDB queries use them and neither catalogue
+covers them: window frame bounds (`ROWS` ↔ `RANGE`, a bound ± 1),
+`PARTITION BY` column dropped, `lag` ↔ `lead`, `QUALIFY` removed,
+`ASOF` join inequality, `rank` ↔ `dense_rank` ↔ `row_number`.
+
+Each operator has a name, a plan-node type it applies to, and a rule
+that says when it cannot change the result. `ORDER BY` reversal under a
+`LIMIT`-free subquery is one such rule; applying it there only produces
+equivalent mutants.
+
+## 5. Two places to mutate
+
+**Layer A, the parsed query.** DuckDB's `json_serialize_sql` turns a
+`SELECT` into a JSON tree and `json_deserialize_sql` turns a tree back
+into SQL. A mutant is one edited node. This needs no extension and no
+C++, which is why Stage 0 uses it. Its limits: `SELECT` only, and the
+tree is unbound, so column types and nullability must be read from the
+catalog. It also sees only the queries whose text the driver can get at.
+
+**Layer B, the logical plan.** An optimizer extension's pre-optimise
+hook receives the bound logical plan before DuckDB's own optimisers and
+may change it in place. The extension applies exactly one mutation,
+chosen by a setting:
+
+```sql
+LOAD duckmut;
+SET duckmut_mode = 'mutate';
+SET duckmut_mutant = 'a41f:17';
+```
+
+The query text never changes, so every front end is covered at once.
+Types are known, so identifier replacement can stay type-correct. This
+is the v0.1.0 design.
+
+Layer B's cost is the report. A plan node is not SQL, and a survivor
+must be shown as a change the author recognises. The plan keeps each
+expression's position in the original query text, which gives the line;
+for the description, the operator's own name and the two operand texts
+are enough ("`LEFT JOIN` → `INNER JOIN` at orders.sql:14"). The
+community extension LPTS rebuilds SQL from a plan and shows it can be
+done in full if that proves too thin.
+
+Layer B needs DuckDB's C++ extension API. The stable C API covers
+scalar and table functions only, so Rust, Go or C alone cannot reach
+the plan.
+
+## 6. The run
+
+1. **Hook.** The driver makes every DuckDB connection opened by the
+   tests load the extension. In pytest that is a wrapper around
+   `duckdb.connect`.
+2. **Record.** The suite runs once, unmutated, with
+   `duckmut_mode = 'record'`. For each query, the extension lists its
+   mutation points and writes them to a table with the current test's
+   name, which the driver sets before each test.
+3. **Mutate.** For each mutation point, the driver sets
+   `duckmut_mutant` and reruns only the tests recorded against that
+   point.
+4. **Judge.** A failing test kills the mutant. A query error also kills
+   it, but is reported apart, because it says little about the
+   assertions. A timeout is a third outcome.
+5. **Report.** Survivors, grouped by file, each with its location, the
+   change, and the tests that reached it.
+
+**Mutant identity.** A mutant is named by a hash of the normalised
+query and the path of the node in the plan. It must be the same in the
+record run and in the mutate run, and across processes for
+`pytest-xdist`. Queries built with different text on each run get
+different hashes; the driver can tag those by call site instead.
+
+**Scope of mutation.** Fixture queries that create and load tables must
+not be mutated. The driver turns mutation on for the test body only,
+using pytest's setup, call and teardown phases, and takes an include
+pattern for SQL files or schemas.
+
+**Comparing results** is the test's job in v0.1.0. Where duckmut
+compares results itself (§8), it compares multisets unless the query
+ends in `ORDER BY`, and floating-point aggregates within a tolerance.
+`dazdiff` already implements that comparison.
+
+**Cost.** DuckDB is in-process, so changing mutant is one `SET`, with no
+restart. The record run bounds the work at the sum, over mutants, of the
+tests that reach them, not mutants × suite.
+
+## 7. Invalid and equivalent mutants
+
+- **Invalid.** A mutant the binder rejects is discarded before any test
+  runs. Layer B produces few, since it edits a bound plan.
+- **Trivially equivalent.** If the optimised plan of the mutant equals
+  the optimised plan of the original, the mutant cannot be killed and is
+  dropped. This is the compiler-equivalence trick from mutation testing
+  of C, applied to a query optimiser. DuckDB's newer documentation lists
+  `json_serialize_plan` with an `optimize` argument, which would expose
+  the plans for this check; that was not tried.
+- **Equivalent under the schema.** `LEFT` → `INNER` is equivalent when a
+  foreign key and `NOT NULL` guarantee a match. The operator rules of §4
+  read declared constraints and skip these.
+- **The rest** stay as survivors and are the user's to read. Bounded
+  equivalence checkers such as VeriEQL, or `zusmt`, could later decide
+  some of them. Out of scope for v0.1.0.
+
+## 8. Later: data that kills
+
+Many DuckDB users have few or no query tests, so scoring their tests
+tells them little. The second product is to make the test data.
+
+For each survivor, generate small tables from the schema (types, keys,
+`CHECK`, `NOT NULL`), biased toward what distinguishes mutants: NULLs
+in join keys and aggregated columns, duplicate keys, empty groups, ties
+in orderings, boundary values of every constant in the query. Run the
+original and the mutant on them and compare. A difference is a killing
+dataset; shrink it by deleting rows and simplifying values while the
+difference holds. The result is a fixture of a few rows that the user
+pastes into a test.
+
+X-Data did this with a constraint solver. Random generation with
+shrinking is the cheaper bet in-process, and a solver stays available
+as a fallback through `zusmt`. Failing to kill after a large budget is
+also evidence, though not proof, that the mutant is equivalent.
+
+This is where property-based testing joins mutation testing: the
+property is "original and mutant differ", the generator is driven by
+the schema, and the shrinker makes the counterexample readable.
+
+## 9. Other drivers
+
+The mutation logic is in the engine; a driver is a loop.
+
+- **`testthat`.** An R driver would wrap `DBI::dbConnect(duckdb())` the
+  same way. It would be a `zu*` package depending only on base R, and
+  talk to the extension through SQL.
+- **dbt unit tests.** Declarative fixtures and expected rows make them
+  the easiest target after pytest: run `dbt test --select
+  test_type:unit` once per mutant.
+- **A plain SQL driver.** `CALL duckmut_run('tests/*.sql')` for suites
+  written as SQL files that return zero rows on success.
+
+## 10. Testing duckmut itself
+
+- **Operators.** For each operator, a hand-written query and a table on
+  which the mutant must differ, and one on which the operator's own rule
+  says it must not be applied.
+- **Identity.** The same suite, run twice and under `pytest-xdist`,
+  yields the same mutant names and the same verdicts.
+- **No mutation when off.** With `duckmut_mode = 'off'`, the plans of a
+  query corpus (TPC-H, TPC-DS, DuckDB's own tests) are byte-identical to
+  plans without the extension.
+- **Oracle from SQLMutation.** For queries in its published examples,
+  the set of mutants should contain theirs, for the families adopted.
+- **Seeded faults.** Take a tested project, inject by hand the faults
+  from its own bug history, and check that duckmut would have produced a
+  mutant for each.
+
+## 11. Roadmap
+
+| Stage | Work | Exit criterion |
+| --- | --- | --- |
+| 0 | **Kill experiment.** Create `py-duckmut` only. Layer A in a Python script there, on three real query sets: one of the maintainer's, one public dbt project that has unit tests, TPC-H with hand-made fixtures. Count mutants, invalid, trivially equivalent, killed, survived; read 50 survivors | **Stop** unless at least one survivor in three, of those read, shows a real hole in tests or data, and fewer than half are equivalent |
+| 1 | Name, the `duckmut` repository from DuckDB's extension template, CI on the versions to support, the contract of §15 written down | Decisions of §13 recorded |
+| 2 | Extension: record mode, mutation points table | Points for the Stage 0 queries match Layer A's, where both apply |
+| 3 | Extension: mutate mode, Clause and Operator families | §10 operator tests pass; plans identical when off |
+| 4 | NULL, Identifier and window operators; schema-aware rules | Equivalent share on the Stage 0 sets is below Layer A's |
+| 5 | `pytest-duckmut`: hook, record, rerun, report | One command on the public dbt project's Python tests, or a comparable suite |
+| 6 | Invalid and trivial-equivalence filters, `xdist` | Same verdicts serial and parallel |
+| 7 | Documentation, community extension submission, PyPI | v0.1.0 |
+| 8 | Killing data (§8) | Kills at least half of Stage 0's non-equivalent survivors |
+
+Stage 0 is a few hundred lines and about two days, most of it reading
+survivors.
+
+## 12. Risks
+
+- **Survivors are noise.** If most are equivalent, nobody reads the
+  report. Stage 0 measures this first, and §7 is the mitigation.
+- **DuckDB's C++ API moves.** It is tied to internals and changes
+  between releases, so each DuckDB release costs maintenance. Supporting
+  the current release and the LTS only limits it.
+- **The hook may not suffice.** It was not confirmed from source that
+  the pre-optimise hook sees every query form that matters (prepared
+  statements, relations built through the Python API, views expanded
+  before or after). Stage 2 finds out.
+- **Reports from a plan are hard to read.** See §5. If locations cannot
+  be recovered well enough, Layer A remains for plain SQL files.
+- **Dialect gap.** A team testing Snowflake SQL on DuckDB learns about
+  its tests, not about Snowflake's semantics.
+- **Few DuckDB users write query tests.** Then v0.1.0 has a small
+  audience and §8 is the real product. Question 2 of §13.
+- **It is not an R package.** It sits outside the portfolio's skills,
+  CI and `zu*` rules, and needs its own.
+
+## 13. Open questions for the owner
+
+1. Does this start at all while new packages are paused, or wait as a
+   written idea?
+2. Which comes first after Stage 0: scoring existing tests (§6) or
+   generating killing data (§8)?
+3. Extension in C++ on the unstable API, or stay at Layer A in Python
+   and accept SQL-text-only coverage?
+4. Which query set of yours is the Stage 0 subject?
+5. Is an R driver in scope early, given `qak`, `zulake` and `zutable`?
+6. Should the operator set also be offered for `zutable` plans, with
+   duckmut's catalogue as a shared specification?
+7. Community extension repository, or distribute unsigned at first?
+8. Which DuckDB versions: current only, or current and LTS?
+
+## 14. Names
+
+Checked on 2026-12-28: PyPI returned 404 for each, and the DuckDB
+community extension registry has no entry of that name. CRAN and
+crates.io were not checked.
+
+| Name | Meaning | Note |
+| --- | --- | --- |
+| `duckmut` | DuckDB, mutation | says both; working name |
+| `mutaduck` | the same, reversed | more playful, harder to search |
+| `sqlmut` | SQL mutation | promises more engines than it covers |
+| `dazmut` | in the `daz*` Python family | hides DuckDB; fits only if the Python driver is the product |
+
+## 15. Repositories and the contract between them
+
+Two repositories, because the two halves build, release and are
+consumed differently:
+
+| | `pedrobtz/duckmut` | `pedrobtz/py-duckmut` |
+| --- | --- | --- |
+| Holds | the extension, with all mutation logic | the pytest plugin, and the Layer A script |
+| Built with | CMake, DuckDB's C++ extension template, DuckDB as a submodule | a Python build backend |
+| Published as | `duckmut`, a community extension | `pytest-duckmut` on PyPI |
+| Released | for every DuckDB release supported | when its own logic changes |
+| Created at | Stage 1, only if Stage 0 passes | Stage 0 |
+
+The community extension registry lists an extension by a repository and
+a commit that builds with the template's CI, which a mixed repository
+would complicate. A later `testthat` or dbt driver (§9) depends on the
+extension and not on the Python code, which is the other reason to keep
+the extension alone.
+
+`py-duckmut` comes first because Stage 0 is a Python script, and that
+script stays as the fallback for plain SQL files (§5). If Stage 0 fails,
+no C++ repository exists to archive.
+
+**The contract.** The driver and the extension share only this:
+
+- the settings `duckmut_mode` (`off`, `record`, `mutate`),
+  `duckmut_mutant` and `duckmut_test`, the name of the current test;
+- the mutation-points table: its name and columns (mutant name, query
+  hash, node path, operator, location, description, test);
+- a scalar `duckmut_contract()` that returns the contract's version as
+  an integer.
+
+The contract has its own version, apart from either package's. It
+increases when a setting or a column is removed or changes meaning, and
+not when one is added. On load, a driver calls `duckmut_contract()` and
+stops with a message naming both versions if it does not support the
+one it finds. Nothing else in the extension is public.
+
+**Loading.** In development, the driver loads an unsigned extension
+built locally, from a path given by an option or an environment
+variable, on a connection opened with unsigned extensions allowed. After
+release it runs `INSTALL duckmut FROM community` and `LOAD duckmut`. The
+plugin never downloads a binary itself.
+
+**Testing across the two.** `py-duckmut`'s CI runs its suite against
+the released extension on each supported DuckDB version, and `duckmut`'s
+CI runs the plugin's suite against its own build, so that a change on
+either side that breaks the contract fails before release.
+
+## Appendix A. Sources
+
+Read on 2026-12-28 as abstracts, documentation pages or search
+excerpts. None was read in full.
+
+**SQL and data-flow mutation.**
+
+- Tuya, Suárez-Cabal, de la Riva. Mutating database queries.
+  *Information and Software Technology* 49(4), 2007. Tool:
+  <https://test4data.uniovi.es/sqlmutation>.
+- de Souza Neto, Martins Moreira, Vargas-Solar, Musicante. TRANSMUT-Spark:
+  transformation mutation for Apache Spark. 2022.
+  <https://arxiv.org/abs/2108.02589>.
+- Shah et al. Generating test data for killing SQL mutants: a
+  constraint-based approach. ICDE 2011 (X-Data). Follow-up:
+  <https://arxiv.org/abs/1411.6704>.
+- He et al. VeriEQL: bounded equivalence verification for complex SQL
+  queries with integrity constraints. 2024.
+  <https://arxiv.org/abs/2403.03193>.
+
+**DuckDB.**
+
+- SQL to and from JSON, including `json_serialize_plan` in the preview
+  documentation:
+  <https://duckdb.org/docs/current/data/json/sql_to_and_from_json>.
+- The `sqlsmith` extension:
+  <https://duckdb.org/docs/current/core_extensions/sqlsmith>.
+- Community extension development:
+  <https://duckdb.org/community_extensions/development.html>.
+- LPTS, SQL rebuilt from an optimised plan:
+  <https://duckdb.org/community_extensions/extensions/lpts>.
+- SQLancer++, testing engines with metamorphic oracles:
+  <https://arxiv.org/abs/2503.21424>.
+
+**Tests of SQL in practice.**
+
+- dbt unit tests: <https://docs.getdbt.com/docs/build/unit-tests>.
+- `pytest-duckdb`: <https://pypi.org/project/pytest-duckdb/>.
+- SqlProof, property-based tests on PostgreSQL schemas (alpha):
+  <https://pypi.org/project/sqlproof/>.
+
+**Mutation and property-based testing together.**
+
+- Braquehais, Runciman. FitSpec: refining property sets for functional
+  testing. Haskell 2016.
+  <https://eprints.whiterose.ac.uk/118200/1/FitSpec.pdf>.
+- Bartocci et al. Property-based mutation testing. 2023.
+  <https://arxiv.org/abs/2301.13615>.
+- An empirical evaluation of property-based testing in Python. OOPSLA
+  2025. <https://doi.org/10.1145/3764068>.
+- `muttest`: <https://CRAN.R-project.org/package=muttest>. `mutator`:
+  <https://CRAN.R-project.org/package=mutator>.
