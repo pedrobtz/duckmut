@@ -1,6 +1,7 @@
 # duckmut: roadmap
 
-Status: draft 2026-12-28. Implements [design.md](design.md).
+Status: draft 2026-12-28; Stage 0 passed the same day, and the operator rules
+moved from Stage 4 to Stage 3 on its evidence. Implements [design.md](design.md).
 Target: v0.1.0 of both the `duckmut` extension and `pytest-duckmut`.
 Tracking: [v0.1.0 (#1)](https://github.com/pedrobtz/duckmut/issues/1), in this
 repository, for both.
@@ -9,9 +10,10 @@ Adapted from the `pkg-roadmap` skill for R packages. This is the one roadmap
 for `duckmut` and `py-duckmut`; each stage names the repository its pull
 request lands in.
 
-**Stage 0 is a gate.** Only Stage 0 is planned in full. Stages 1 to 9 are
-provisional: they get issues, and are revised with what Stage 0 taught, only
-if it passes.
+**Stage 0 was a gate, and it passed** ([design §11](design.md#11-roadmap)).
+Stages 1 to 9 stay provisional, without issues, until questions 2 and 3 of
+[design §13](design.md#13-open-questions-for-the-owner) are answered: the
+answers decide whether the extension comes next at all.
 
 ## CI policy
 
@@ -160,7 +162,9 @@ version must agree before more operators build on it`.
 **Goal.** One setting applies exactly one Clause or Operator mutation.
 
 **Work.** Mutate mode and the first two operator families, each with its
-"cannot change the result" rule.
+"cannot change the result" rule. The rules that read `NOT NULL`, keys and
+foreign keys come here, not later: Stage 0 showed that comparing plans catches
+almost no equivalent mutant.
 
 **Tests.**
 
@@ -168,6 +172,8 @@ version must agree before more operators build on it`.
   one where its rule must refuse.
 - Agreement: for mutants both layers can make, the results equal Layer A's
   on the same data.
+- Each schema rule: the same query with and without the constraint, refused
+  only with it.
 - Off means off, as in Stage 1, after a mutant has been set and cleared.
 - An unknown mutant name is an error, not a silent original run.
 
@@ -181,14 +187,12 @@ version must agree before more operators build on it`.
 
 **Goal.** The v0.1.0 operator set is complete.
 
-**Work.** NULL, Identifier and window operators; rules that read `NOT NULL`,
-keys and foreign keys.
+**Work.** NULL, Identifier and window operators. `NULL` as a value is applied
+only where a column can be `NULL` and the difference can leave the filter.
 
 **Tests.**
 
 - Each operator: as in Stage 3.
-- Each schema rule: the same query with and without the constraint, refused
-  only with it.
 - SQLMutation's published examples: our mutants contain theirs, for the
   families adopted.
 
@@ -307,6 +311,7 @@ PyPI follows, when the maintainer says so.
 
 All are in [§13](design.md#13-open-questions-for-the-owner).
 
-- Question 4, the maintainer's query set, blocks Stage 0.
-- Questions 2, 3, 7 and 8 block Stage 1. They wait for Stage 0's numbers.
+- Questions 2 and 3 block everything after Stage 0.
+- Questions 7 and 8 block Stage 1, if question 3 is answered with C++.
+- Question 4 was settled with a public project in place of the maintainer's.
 - Questions 5 and 6 block nothing in v0.1.0.

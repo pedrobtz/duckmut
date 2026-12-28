@@ -21,10 +21,11 @@ workflows do not apply, so the r-skills marker is left out on purpose.
 
 ## Current state
 
-Created 2026-12-28; design only, no code. **Write no C++ here until Stage 0
-passes** (see the roadmap). Stage 0 is a Python script in `py-duckmut`, and its
-exit criterion can end the project. Stage 1 then brings in DuckDB's C++
-extension template, with DuckDB as a submodule, and CI.
+Created 2026-12-28; design only, no code. Stage 0, a Python script in
+`py-duckmut`, passed the same day (design §11). **Write no C++ here until the
+maintainer has answered question 3 of design §13**, C++ or Python. If it is
+C++, Stage 1 brings in DuckDB's extension template, with DuckDB as a submodule,
+and CI.
 
 The open questions in design §13 are the maintainer's to answer.
 
