@@ -32,7 +32,8 @@ Adapted from the `pkg-roadmap` skill for R packages.
 | 9 | [Queries in fixtures](#stage-9--queries-in-fixtures) | py-duckmut | quick | [#43](https://github.com/pedrobtz/duckmut/issues/43) | | |
 | 10 | [Accepted survivors and changed code](#stage-10--accepted-survivors-and-changed-code) | py-duckmut | quick | [#44](https://github.com/pedrobtz/duckmut/issues/44) | | |
 | 11 | [Columns and text](#stage-11--columns-and-text) | py-duckmut | quick | [#45](https://github.com/pedrobtz/duckmut/issues/45) | | |
-| 12 | [Second review](#stage-12--second-review) | py-duckmut | full | [#46](https://github.com/pedrobtz/duckmut/issues/46) | | |
+| 12 | [Queries written in tests](#stage-12--queries-written-in-tests) | py-duckmut | quick | [#49](https://github.com/pedrobtz/duckmut/issues/49) | | |
+| 13 | [Second review](#stage-13--second-review) | py-duckmut | full | [#46](https://github.com/pedrobtz/duckmut/issues/46) | | |
 
 ## Stage 0 — Kill experiment
 
@@ -380,15 +381,32 @@ green on `main`.
 
 **Goal.** duckmut imitates a wrong column and a wrong text.
 
-**Work.** Two operators: a column for another of the same type and table, and a text constant for another. Rules for when they cannot matter. An option that turns on an operator that is off by default.
+**Work.** Three operators: a column for another of the same type and table, a text constant for another, and `ASC` for `DESC` and back. Rules for when they cannot matter. An option that turns on an operator that is off by default.
 
 **Tests.** Each operator on hand-written queries in `tests/test_operators.py`, and random data for each rule. `tests/test_faults.py` shows what changes for the ten faults.
 
-**Exit criteria.** 50 survivors of the two operators from the public projects are labelled. Each is on by default only if fewer than one in four is equivalent and at least one in three shows a hole.
+**Exit criteria.** Up to 25 survivors of each operator from the public projects are labelled. Each is on by default only if fewer than one in four is equivalent and at least one in three shows a hole.
 
 **Design.** [§4](design.md#4-mutation-operators).
 
-## Stage 12 — Second review
+## Stage 12 — Queries written in tests
+
+**Issue.** [#49](https://github.com/pedrobtz/duckmut/issues/49), sub-issue of
+[v0.1.0](https://github.com/pedrobtz/duckmut/issues/1).
+
+**CI.** `quick`.
+
+**Goal.** The report and the score are about the project's SQL, not about the queries that tests use to check it.
+
+**Work.** Leave out a query whose text is written only in a test file or `conftest.py`, also as an f-string. Count these in the report. `--duckmut-test-queries` judges them too. In doubt a query is judged.
+
+**Tests.** In `tests/test_choice.py`: a literal, an f-string and a text passed through a helper; a text that is also in a project file or in a `.sql` file is judged, and so is one of unknown origin; the option; a suite with nothing else says why nothing was judged.
+
+**Exit criteria.** The tests above pass, also with `pytest-xdist` and on Windows. On sydney-bus-reliability exactly the queries in its test files are left out, and the verdicts of the others are the same.
+
+**Design.** [§6](design.md#6-the-run).
+
+## Stage 13 — Second review
 
 **Issue.** [#46](https://github.com/pedrobtz/duckmut/issues/46), sub-issue of
 [v0.1.0](https://github.com/pedrobtz/duckmut/issues/1).
@@ -397,7 +415,7 @@ green on `main`.
 
 **Goal.** The code added since the first review has been reviewed.
 
-**Work.** A critical review of Stages 9 to 11 for wrong verdicts, tests and documentation, as in Stage 8. Then the TestPyPI upload that Stage 7 waits for.
+**Work.** A critical review of Stages 9 to 12 for wrong verdicts, tests and documentation, as in Stage 8. Then the TestPyPI upload that Stage 7 waits for.
 
 **Tests.** Each bug fixed gets a test that failed before the fix.
 

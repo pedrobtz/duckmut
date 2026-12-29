@@ -166,7 +166,9 @@ covers them: window frame bounds (`ROWS` ↔ `RANGE`, a bound ± 1),
 **Columns and text** (decided 2026-12-29, Stage 11). A column for another of the same type
 in the same table, and a text constant for another. Other tools have both, and Stage 6
 missed a join on the wrong column. They may be noisy, so each is on by default only if
-it passes Stage 4's gate on a sample.
+it passes Stage 4's gate on a sample. `ASC` for `DESC` and back was added on the same day and
+terms: on a public project another tool found seven lines with it where duckmut had no
+survivor.
 
 Each operator has a name, a plan-node type it applies to, and a rule
 that says when it cannot change the result. `ORDER BY` reversal under a
@@ -282,6 +284,13 @@ query is judged again, and the report names entries that no longer fit.
 **Only what changed** (decided 2026-12-29, Stage 10). `--duckmut-since REF` judges a
 query or view if git shows a change in its `.sql` file, in a test that reads it, or in
 a project file whose code ran it. In doubt it is judged.
+
+**Queries written in tests** (decided 2026-12-29, Stage 12). A test often reads a view with
+a query of its own, such as `SELECT total FROM sales WHERE id = 1`. Changing that query says
+little about the project's SQL, and on a public project a quarter of the survivors, 134 of
+546, were such changes. So a query whose text is written only in a test file or a
+`conftest.py` is left out unless an option asks for it, and the report counts them. In doubt
+it is judged.
 
 **One DuckDB thread** while tests are judged (added 2026-12-28). With several,
 rows without an `ORDER BY` come in any order: 34 of 866 verdicts on Stage 0's
