@@ -31,7 +31,7 @@ Adapted from the `pkg-roadmap` skill for R packages.
 | 8 | [Review](#stage-8--review) | py-duckmut | full | [#12](https://github.com/pedrobtz/duckmut/issues/12) | [#19](https://github.com/pedrobtz/py-duckmut/pull/19), [#20](https://github.com/pedrobtz/py-duckmut/pull/20) | 2026-12-29 |
 | 9 | [Queries in fixtures](#stage-9--queries-in-fixtures) | py-duckmut | quick | [#43](https://github.com/pedrobtz/duckmut/issues/43) | [#21](https://github.com/pedrobtz/py-duckmut/pull/21) | 2026-12-29 |
 | 10 | [Accepted survivors and changed code](#stage-10--accepted-survivors-and-changed-code) | py-duckmut | quick | [#44](https://github.com/pedrobtz/duckmut/issues/44) | [#23](https://github.com/pedrobtz/py-duckmut/pull/23) | 2026-12-29 |
-| 11 | [Columns and text](#stage-11--columns-and-text) | py-duckmut | quick | [#45](https://github.com/pedrobtz/duckmut/issues/45) | | |
+| 11 | [Columns and text](#stage-11--columns-and-text) | py-duckmut | quick | [#45](https://github.com/pedrobtz/duckmut/issues/45) | [#22](https://github.com/pedrobtz/py-duckmut/pull/22), [#26](https://github.com/pedrobtz/py-duckmut/pull/26) | 2026-12-29 |
 | 12 | [Queries written in tests](#stage-12--queries-written-in-tests) | py-duckmut | quick | [#49](https://github.com/pedrobtz/duckmut/issues/49) | [#24](https://github.com/pedrobtz/py-duckmut/pull/24) | 2026-12-29 |
 | 13 | [Second review](#stage-13--second-review) | py-duckmut | full | [#46](https://github.com/pedrobtz/duckmut/issues/46) | | |
 
