@@ -25,7 +25,7 @@ Adapted from the `pkg-roadmap` skill for R packages.
 | 2 | [Record mode](#stage-2--record-mode) | py-duckmut | quick | [#6](https://github.com/pedrobtz/duckmut/issues/6) | [#10](https://github.com/pedrobtz/py-duckmut/pull/10) | 2026-12-28 |
 | 3 | [Mutate and report](#stage-3--mutate-and-report) | py-duckmut | quick | [#7](https://github.com/pedrobtz/duckmut/issues/7) | [#11](https://github.com/pedrobtz/py-duckmut/pull/11) | 2026-12-28 |
 | 4 | [Remaining operators](#stage-4--remaining-operators) | py-duckmut | quick | [#8](https://github.com/pedrobtz/duckmut/issues/8) | [#12](https://github.com/pedrobtz/py-duckmut/pull/12), [#14](https://github.com/pedrobtz/py-duckmut/pull/14) | 2026-12-29 |
-| 5 | [Parallel runs](#stage-5--parallel-runs) | py-duckmut | quick | [#9](https://github.com/pedrobtz/duckmut/issues/9) | | |
+| 5 | [Parallel runs](#stage-5--parallel-runs) | py-duckmut | quick | [#9](https://github.com/pedrobtz/duckmut/issues/9) | [#15](https://github.com/pedrobtz/py-duckmut/pull/15) | 2026-12-29 |
 | 6 | [Full CI](#stage-6--full-ci) | py-duckmut | full | [#10](https://github.com/pedrobtz/duckmut/issues/10) | | |
 | 7 | [v0.1.0 readiness](#stage-7--v010-readiness) | py-duckmut | full | [#11](https://github.com/pedrobtz/duckmut/issues/11) | | |
 | 8 | [Review](#stage-8--review) | py-duckmut | full | [#12](https://github.com/pedrobtz/duckmut/issues/12) | | |

@@ -254,6 +254,21 @@ rows without an `ORDER BY` come in any order: 34 of 866 verdicts on Stage 0's
 public project depended on it, and some changed from run to run. With one, two
 full runs agreed on all 866. The suite's own run keeps its setting.
 
+**Parallel runs** with `pytest-xdist` (added 2026-12-29). Each worker runs its
+share of the suite and sends what it recorded. The controller joins that and lists
+the mutants once, so that names cannot differ. Every worker runs the tests once
+more with nothing changed, and one that fails in any worker is left out in all.
+Then each takes some mutants of one query or view at a time, with the original run
+before and after them.
+
+- A worker that dies while judging leaves the mutant it was trying as not judged;
+  another worker does the rest. If it dies in the suite's own run, nothing is said
+  to survive, because its tests might have noticed.
+- The same test can run in two workers at once, also with xdist's groups. A DuckDB
+  file that another process has open is therefore never a verdict. Other clashes,
+  such as on a fixed path or a shared server, can look like a kill; the README says
+  so. Keeping xdist's groups while judging would avoid it, at a cost in speed.
+
 **Comparing results** is the test's job in v0.1.0. Where duckmut
 compares results itself (§8), it compares multisets unless the query
 ends in `ORDER BY`, and floating-point aggregates within a tolerance.
