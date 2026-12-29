@@ -347,7 +347,7 @@ green on `main`. Publishing to PyPI follows, when the maintainer says so.
 
 All are in [§13](design.md#13-open-questions-for-the-owner).
 
-- Question 8 blocks Stage 6: DuckDB 2.x only, or 1.4 LTS too. Until then the
-  plugin needs 2.x, as Layer A does, and says so on older versions.
+- None blocks a stage. Question 8 was answered on 2026-12-29: DuckDB 2.x only, with
+  Python 3.11 or newer.
 - Question 7 is about the extension, and waits with it.
 - Questions 5 and 6 block nothing in v0.1.0.

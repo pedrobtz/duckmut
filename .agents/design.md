@@ -449,7 +449,10 @@ the rows, and it looks at one. Everything is in
 6. Should the operator set also be offered for `zutable` plans, with
    duckmut's catalogue as a shared specification?
 7. Community extension repository, or distribute unsigned at first?
-8. Which DuckDB versions: current only, or current and LTS?
+8. Which DuckDB versions: current only, or current and LTS? **2.x only, with
+   Python 3.11 or newer** (2026-12-29): 1.x lays out its parsed queries differently,
+   so each operator and rule would need a second form and proof, and 2.x has no
+   build for Python 3.10.
 
 ## 14. Names
 
