@@ -404,7 +404,11 @@ equivalent (26%), 2 neither. That missed the gate of fewer than one in four by
 one, so `NULL` as a value in a predicate, 5 of the 13, is now off by default.
 Without it 8 of 44 are equivalent (18%), counted on the same sample. Of those 8,
 5 are join changes that the query alone shows to be equivalent, because a later
-inner join or `WHERE` drops the added rows. No rule sees that yet. Everything is in
+inner join or `WHERE` drops the added rows. A rule added the same day refuses 2 of
+the 5. It keeps two because it asks for proof that no error can differ either:
+DuckDB may cast text to a number for the added rows only, and only the caller knows
+the types of a query's parameters. It keeps the third because another `SELECT` drops
+the rows, and it looks at one. Everything is in
 `py-duckmut`, under `layer_a/wowperf/`.
 
 ## 12. Risks
