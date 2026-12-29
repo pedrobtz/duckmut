@@ -29,6 +29,10 @@ Adapted from the `pkg-roadmap` skill for R packages.
 | 6 | [Full CI](#stage-6--full-ci) | py-duckmut | full | [#10](https://github.com/pedrobtz/duckmut/issues/10) | [#17](https://github.com/pedrobtz/py-duckmut/pull/17) | 2026-12-29 |
 | 7 | [v0.1.0 readiness](#stage-7--v010-readiness) | py-duckmut | full | [#11](https://github.com/pedrobtz/duckmut/issues/11) | [#18](https://github.com/pedrobtz/py-duckmut/pull/18) | |
 | 8 | [Review](#stage-8--review) | py-duckmut | full | [#12](https://github.com/pedrobtz/duckmut/issues/12) | | |
+| 9 | [Queries in fixtures](#stage-9--queries-in-fixtures) | py-duckmut | quick | [#43](https://github.com/pedrobtz/duckmut/issues/43) | | |
+| 10 | [Accepted survivors and changed code](#stage-10--accepted-survivors-and-changed-code) | py-duckmut | quick | [#44](https://github.com/pedrobtz/duckmut/issues/44) | | |
+| 11 | [Columns and text](#stage-11--columns-and-text) | py-duckmut | quick | [#45](https://github.com/pedrobtz/duckmut/issues/45) | | |
+| 12 | [Second review](#stage-12--second-review) | py-duckmut | full | [#46](https://github.com/pedrobtz/duckmut/issues/46) | | |
 
 ## Stage 0 — Kill experiment
 
@@ -331,7 +335,75 @@ required findings become sub-issues.
 **Tests.** Each bug fixed gets a test that failed before the fix.
 
 **Exit criteria.** Every blocking and required finding is closed and `full` is
-green on `main`. Publishing to PyPI follows, when the maintainer says so.
+green on `main`.
+
+## Stage 9 — Queries in fixtures
+
+**Issue.** [#43](https://github.com/pedrobtz/duckmut/issues/43), sub-issue of
+[v0.1.0](https://github.com/pedrobtz/duckmut/issues/1).
+
+**CI.** `quick`.
+
+**Goal.** A query that a fixture runs, and whose result a test checks, is judged.
+
+**Work.** Change a `SELECT` that runs in a fixture or `setUp`, and attribute it to the tests that use the fixture. Queries that create or load tables stay as they are.
+
+**Tests.** In `tests/test_mutate.py` and `tests/test_xdist.py`: fixtures of each scope, fixtures that use others, `autouse`, `setUp` and `setUpClass`; a strong test kills and a weak one does not; a query that a fixture runs only to prepare data is not a false kill.
+
+**Exit criteria.** The tests above pass. On the two public projects the verdicts of all mutants that existed before are the same.
+
+**Design.** [§6](design.md#6-the-run).
+
+## Stage 10 — Accepted survivors and changed code
+
+**Issue.** [#44](https://github.com/pedrobtz/duckmut/issues/44), sub-issue of
+[v0.1.0](https://github.com/pedrobtz/duckmut/issues/1).
+
+**CI.** `quick`.
+
+**Goal.** A second run shows only what is new, and a pull request is judged by what it changed.
+
+**Work.** A file of accepted survivors, written on request and read by each run. `--duckmut-since REF` judges only what changed since a commit.
+
+**Tests.** An accepted change is not run, is counted apart and leaves the score; an entry whose query changed is reported as out of date. For `--duckmut-since`: a changed `.sql` file, helper module, test and fixture, a file that git does not know, and a wrong `REF`.
+
+**Exit criteria.** The tests above pass, also with `pytest-xdist` and on Windows.
+
+**Design.** [§6](design.md#6-the-run).
+
+## Stage 11 — Columns and text
+
+**Issue.** [#45](https://github.com/pedrobtz/duckmut/issues/45), sub-issue of
+[v0.1.0](https://github.com/pedrobtz/duckmut/issues/1).
+
+**CI.** `quick`.
+
+**Goal.** duckmut imitates a wrong column and a wrong text.
+
+**Work.** Two operators: a column for another of the same type and table, and a text constant for another. Rules for when they cannot matter. An option that turns on an operator that is off by default.
+
+**Tests.** Each operator on hand-written queries in `tests/test_operators.py`, and random data for each rule. `tests/test_faults.py` shows what changes for the ten faults.
+
+**Exit criteria.** 50 survivors of the two operators from the public projects are labelled. Each is on by default only if fewer than one in four is equivalent and at least one in three shows a hole.
+
+**Design.** [§4](design.md#4-mutation-operators).
+
+## Stage 12 — Second review
+
+**Issue.** [#46](https://github.com/pedrobtz/duckmut/issues/46), sub-issue of
+[v0.1.0](https://github.com/pedrobtz/duckmut/issues/1).
+
+**CI.** `full`.
+
+**Goal.** The code added since the first review has been reviewed.
+
+**Work.** A critical review of Stages 9 to 11 for wrong verdicts, tests and documentation, as in Stage 8. Then the TestPyPI upload that Stage 7 waits for.
+
+**Tests.** Each bug fixed gets a test that failed before the fix.
+
+**Exit criteria.** Every blocking and required finding is closed, `full` is green on `main`, and the TestPyPI package installs and runs. Publishing to PyPI follows, when the maintainer says so.
+
+**Design.** [§10](design.md#10-testing-duckmut-itself).
 
 ## After 0.1.0
 
