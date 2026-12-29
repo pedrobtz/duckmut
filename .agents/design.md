@@ -359,6 +359,7 @@ The mutation logic is in the engine; a driver is a loop.
 - **Seeded faults.** Take a tested project, inject by hand the faults
   from its own bug history, and check that duckmut would have produced a
   mutant for each.
+  Done on 2026-12-29 with ten faults from ten public projects; §11 has the result.
 
 ## 11. Roadmap
 
@@ -411,6 +412,15 @@ the types of a query's parameters. It keeps the third because another `SELECT` d
 the rows, and it looks at one. Everything is in
 `py-duckmut`, under `layer_a/wowperf/`.
 
+**Stage 6's ten faults** (2026-12-29): each is a query that a public project fixed
+because it gave wrong rows. They were chosen by written rules before their mutants were
+made, but by someone who knew the operators. For four, a default mutant is the fault
+itself. For two, it gives the faulty rows only where the fault shows, so a test that does
+not see the fault can still kill it. Four are missed, also with every operator on: a join
+on another column of the same type, a join that repeats rows, a range that ends at its
+last day's midnight, and a condition too many. Ten faults are too few to give a rate.
+Everything is in `py-duckmut`, under `tests/faults/`.
+
 ## 12. Risks
 
 - **Survivors are noise.** If most are equivalent, nobody reads the
@@ -452,7 +462,9 @@ the rows, and it looks at one. Everything is in
 8. Which DuckDB versions: current only, or current and LTS? **2.x only, with
    Python 3.11 or newer** (2026-12-29): 1.x lays out its parsed queries differently,
    so each operator and rule would need a second form and proof, and 2.x has no
-   build for Python 3.10.
+   build for Python 3.10. The lower bound is 2.0.1 (2026-12-29): 2.0.0 gives no plan for
+   some joins, which weakens the equivalence filter, and it cuts the comments off a
+   script's statements, which loses a view's file.
 
 ## 14. Names
 
