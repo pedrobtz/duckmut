@@ -99,6 +99,20 @@ The engine-side design is what makes one tool cover several front ends.
 SQL strings, views, dbt models, `dbplyr` pipelines and Python relations
 all become a DuckDB plan before they run.
 
+**Tools found on 2026-12-29**, all from 2026. The search of 2026-12-28 had missed them.
+
+- [pysqlmut](https://github.com/pmayd/pysqlmut) is the closest: it changes `.sql` files
+  with sqlglot and reruns pytest, also on DuckDB. It sees files that fixtures read,
+  accepts survivors, and changes columns and text. It does not see SQL in Python code.
+- [dbt-saboteur](https://github.com/johnmikel/dbt-saboteur) does this for dbt models, can
+  take only what changed since a commit, and has a language model write missing tests.
+- [pgmutate](https://github.com/SequencyLabs/pgmutate) changes SQL strings given to
+  `psycopg`, and PostgreSQL views and functions.
+
+What duckmut has that they lack: DuckDB's own parser and plans, so that few mutants are
+invalid and many equivalent ones are left out; SQL wherever it is written; and, later,
+data that kills (§8), which none of them offers.
+
 ## 4. Mutation operators
 
 Two published catalogues are the starting point, and Stage 0 decides
@@ -148,6 +162,11 @@ covers them: window frame bounds (`ROWS` ↔ `RANGE`, a bound ± 1),
 - A constant changes by one in one direction only, the one that a changed
   comparison does not already cover. Integers only: dates and decimals wait.
 - `ASOF ... USING` is not covered.
+
+**Columns and text** (decided 2026-12-29, Stage 11). A column for another of the same type
+in the same table, and a text constant for another. Other tools have both, and Stage 6
+missed a join on the wrong column. They may be noisy, so each is on by default only if
+it passes Stage 4's gate on a sample.
 
 Each operator has a name, a plan-node type it applies to, and a rule
 that says when it cannot change the result. `ORDER BY` reversal under a
@@ -248,6 +267,21 @@ using pytest's setup, call and teardown phases, and takes an include
 pattern for SQL files or schemas. A view that a test body reads is mutated
 wherever it was created (added 2026-12-28): both real projects of Stage 0
 keep the SQL under test in views or models, not in the test.
+
+**Queries in fixtures** (decided 2026-12-29, Stage 9). Many suites run the query in a
+fixture and only check its rows in the test, and those got no verdict at all. So a `SELECT`
+that a fixture or `setUp` runs is mutated too, and belongs to the tests that use
+the fixture. What creates or loads tables is still left alone. A mutant that makes
+the fixture itself fail counts like one that fails the test.
+
+**Accepted survivors** (decided 2026-12-29, Stage 10). A file in the project names the
+survivors that somebody has read and accepted. They are not run again, are
+counted apart and leave the score. A mutant's name changes with its query, so a changed
+query is judged again, and the report names entries that no longer fit.
+
+**Only what changed** (decided 2026-12-29, Stage 10). `--duckmut-since REF` judges a
+query or view if git shows a change in its `.sql` file, in a test that reads it, or in
+a project file whose code ran it. In doubt it is judged.
 
 **One DuckDB thread** while tests are judged (added 2026-12-28). With several,
 rows without an `ORDER BY` come in any order: 34 of 866 verdicts on Stage 0's
