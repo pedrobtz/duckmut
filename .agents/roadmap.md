@@ -27,7 +27,7 @@ Adapted from the `pkg-roadmap` skill for R packages.
 | 4 | [Remaining operators](#stage-4--remaining-operators) | py-duckmut | quick | [#8](https://github.com/pedrobtz/duckmut/issues/8) | [#12](https://github.com/pedrobtz/py-duckmut/pull/12), [#14](https://github.com/pedrobtz/py-duckmut/pull/14) | 2026-12-29 |
 | 5 | [Parallel runs](#stage-5--parallel-runs) | py-duckmut | quick | [#9](https://github.com/pedrobtz/duckmut/issues/9) | [#15](https://github.com/pedrobtz/py-duckmut/pull/15) | 2026-12-29 |
 | 6 | [Full CI](#stage-6--full-ci) | py-duckmut | full | [#10](https://github.com/pedrobtz/duckmut/issues/10) | [#17](https://github.com/pedrobtz/py-duckmut/pull/17) | 2026-12-29 |
-| 7 | [v0.1.0 readiness](#stage-7--v010-readiness) | py-duckmut | full | [#11](https://github.com/pedrobtz/duckmut/issues/11) | | |
+| 7 | [v0.1.0 readiness](#stage-7--v010-readiness) | py-duckmut | full | [#11](https://github.com/pedrobtz/duckmut/issues/11) | [#18](https://github.com/pedrobtz/py-duckmut/pull/18) | |
 | 8 | [Review](#stage-8--review) | py-duckmut | full | [#12](https://github.com/pedrobtz/duckmut/issues/12) | | |
 
 ## Stage 0 — Kill experiment
