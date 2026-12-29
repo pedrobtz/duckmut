@@ -27,13 +27,13 @@ Adapted from the `pkg-roadmap` skill for R packages.
 | 4 | [Remaining operators](#stage-4--remaining-operators) | py-duckmut | quick | [#8](https://github.com/pedrobtz/duckmut/issues/8) | [#12](https://github.com/pedrobtz/py-duckmut/pull/12), [#14](https://github.com/pedrobtz/py-duckmut/pull/14) | 2026-12-29 |
 | 5 | [Parallel runs](#stage-5--parallel-runs) | py-duckmut | quick | [#9](https://github.com/pedrobtz/duckmut/issues/9) | [#15](https://github.com/pedrobtz/py-duckmut/pull/15) | 2026-12-29 |
 | 6 | [Full CI](#stage-6--full-ci) | py-duckmut | full | [#10](https://github.com/pedrobtz/duckmut/issues/10) | [#17](https://github.com/pedrobtz/py-duckmut/pull/17) | 2026-12-29 |
-| 7 | [v0.1.0 readiness](#stage-7--v010-readiness) | py-duckmut | full | [#11](https://github.com/pedrobtz/duckmut/issues/11) | [#18](https://github.com/pedrobtz/py-duckmut/pull/18) | |
+| 7 | [v0.1.0 readiness](#stage-7--v010-readiness) | py-duckmut | full | [#11](https://github.com/pedrobtz/duckmut/issues/11) | [#18](https://github.com/pedrobtz/py-duckmut/pull/18) | 2026-12-29 |
 | 8 | [Review](#stage-8--review) | py-duckmut | full | [#12](https://github.com/pedrobtz/duckmut/issues/12) | [#19](https://github.com/pedrobtz/py-duckmut/pull/19), [#20](https://github.com/pedrobtz/py-duckmut/pull/20) | 2026-12-29 |
 | 9 | [Queries in fixtures](#stage-9--queries-in-fixtures) | py-duckmut | quick | [#43](https://github.com/pedrobtz/duckmut/issues/43) | [#21](https://github.com/pedrobtz/py-duckmut/pull/21) | 2026-12-29 |
 | 10 | [Accepted survivors and changed code](#stage-10--accepted-survivors-and-changed-code) | py-duckmut | quick | [#44](https://github.com/pedrobtz/duckmut/issues/44) | [#23](https://github.com/pedrobtz/py-duckmut/pull/23) | 2026-12-29 |
 | 11 | [Columns and text](#stage-11--columns-and-text) | py-duckmut | quick | [#45](https://github.com/pedrobtz/duckmut/issues/45) | [#22](https://github.com/pedrobtz/py-duckmut/pull/22), [#26](https://github.com/pedrobtz/py-duckmut/pull/26) | 2026-12-29 |
 | 12 | [Queries written in tests](#stage-12--queries-written-in-tests) | py-duckmut | quick | [#49](https://github.com/pedrobtz/duckmut/issues/49) | [#24](https://github.com/pedrobtz/py-duckmut/pull/24) | 2026-12-29 |
-| 13 | [Second review](#stage-13--second-review) | py-duckmut | full | [#46](https://github.com/pedrobtz/duckmut/issues/46) | | |
+| 13 | [Second review](#stage-13--second-review) | py-duckmut | full | [#46](https://github.com/pedrobtz/duckmut/issues/46) | [#27](https://github.com/pedrobtz/py-duckmut/pull/27), [#28](https://github.com/pedrobtz/py-duckmut/pull/28), [#29](https://github.com/pedrobtz/py-duckmut/pull/29), [#30](https://github.com/pedrobtz/py-duckmut/pull/30) | 2026-12-29 |
 
 ## Stage 0 — Kill experiment
 
