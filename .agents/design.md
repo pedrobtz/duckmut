@@ -141,8 +141,10 @@ covers them: window frame bounds (`ROWS` ↔ `RANGE`, a bound ± 1),
 
 - `rank` ↔ `dense_rank` ↔ `row_number` and `ROWS` ↔ `RANGE` are off by default.
   They matter only where rows tie, and on Stage 0's public project no test
-  noticed any of the 9. That is little evidence; the sample of Stage 4 is a
-  second look.
+  noticed any of the 9. Stage 4's sample project added two `ROWS` ↔ `RANGE`,
+  not noticed either, and no ranking function. That is still little evidence.
+- `NULL` as a value in a predicate is off by default (2026-12-29): no test has
+  noticed one in any project, and of 11 labelled none was a hole.
 - A constant changes by one in one direction only, the one that a changed
   comparison does not already cover. Integers only: dates and decimals wait.
 - `ASOF ... USING` is not covered.
@@ -380,6 +382,15 @@ refused as equivalent and 113 come from the two operators now off by default,
 which leaves 743. Of the 11 labelled equivalent, 8 are gone. No mutant that a
 test had killed is refused as equivalent. Leaving the two operators off costs
 2 killed mutants and one labelled hole.
+
+**Stage 4's sample** (2026-12-29): 50 survivors from `wowperf`, a public project
+that Stage 0 did not use. The maintainer accepted the labels: 35 holes, 13
+equivalent (26%), 2 neither. That missed the gate of fewer than one in four by
+one, so `NULL` as a value in a predicate, 5 of the 13, is now off by default.
+Without it 8 of 44 are equivalent (18%), counted on the same sample. Of those 8,
+5 are join changes that the query alone shows to be equivalent, because a later
+inner join or `WHERE` drops the added rows. No rule sees that yet. Everything is in
+`py-duckmut`, under `layer_a/wowperf/`.
 
 ## 12. Risks
 
