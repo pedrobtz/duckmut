@@ -170,6 +170,13 @@ it passes Stage 4's gate on a sample. `ASC` for `DESC` and back was added on the
 terms: on a public project another tool found seven lines with it where duckmut had no
 survivor.
 
+**Stage 11's sample** (2026-12-29): 75 survivors from two public projects, and the maintainer
+accepted the labels. A column (22 holes of 25, 1 equivalent) and a text (23 of 25, 2
+equivalent) are on by default. The direction of a key had 6 holes of 25, so it was split:
+in a window or an ordered aggregate it is on (5 holes of 8), and for the `ORDER BY` of a query
+it is off (1 of 17). That split was made after the labels were known, and its 8 are from one
+project.
+
 Each operator has a name, a plan-node type it applies to, and a rule
 that says when it cannot change the result. `ORDER BY` reversal under a
 `LIMIT`-free subquery is one such rule; applying it there only produces
