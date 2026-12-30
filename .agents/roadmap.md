@@ -445,6 +445,7 @@ green on `main`.
   [#26](https://github.com/pedrobtz/duckmut/issues/26) is out of scope (design §2), and
   [#27](https://github.com/pedrobtz/duckmut/issues/27) is built
   ([PR 36](https://github.com/pedrobtz/py-duckmut/pull/36), 2026-12-30), so none is left.
+  They are in [0.2.0](https://pypi.org/project/pytest-duckmut/0.2.0/), on PyPI since 2026-12-30.
 
 ## Blocking open questions
 
