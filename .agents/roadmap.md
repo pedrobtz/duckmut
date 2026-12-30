@@ -441,9 +441,9 @@ green on `main`.
   [#24](https://github.com/pedrobtz/duckmut/issues/24)
   ([PR 34](https://github.com/pedrobtz/py-duckmut/pull/34), 2026-12-30), and
   [#25](https://github.com/pedrobtz/duckmut/issues/25)
-  ([PR 35](https://github.com/pedrobtz/py-duckmut/pull/35), 2026-12-30). Next are
-  [#26](https://github.com/pedrobtz/duckmut/issues/26) and
-  [#27](https://github.com/pedrobtz/duckmut/issues/27). Each needs its own check for noise.
+  ([PR 35](https://github.com/pedrobtz/py-duckmut/pull/35), 2026-12-30).
+  [#26](https://github.com/pedrobtz/duckmut/issues/26) is out of scope (design §2). Next is
+  [#27](https://github.com/pedrobtz/duckmut/issues/27), with its own check for noise.
 
 ## Blocking open questions
 
