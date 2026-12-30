@@ -173,6 +173,12 @@ where the `=` is the whole `ON`: tried on every `=`, 27 of 122 survived in two p
 all of them real holes, but at each the dropped condition had survived too. With that limit the
 two projects have one such join, and its tests notice the change, so the noise is not measured.
 
+**The first or last day of a range** (decided 2026-12-30, issue #25) moves by one, on by
+default, because this brings back a real fault that Stage 6 missed: `< 3 January` becomes
+`<= 2 January` for a timestamp. Only a day that is written in the query; the project with the
+fault passes it as a parameter. The two sample projects have one such day in their own
+queries, and its tests notice the change, so the noise is not measured.
+
 **Columns and text** (decided 2026-12-29, Stage 11). A column for another of the same type
 in the same table, and a text constant for another. Other tools have both, and Stage 6
 missed a join on the wrong column. They may be noisy, so each is on by default only if
