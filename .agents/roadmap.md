@@ -437,8 +437,9 @@ green on `main`.
   TABLE AS` and `MERGE`: not needed to score query tests.
 - [§11](design.md#11-roadmap), operators for the real faults that Stage 6 missed or
   caught weakly: [#23](https://github.com/pedrobtz/duckmut/issues/23) is built
-  ([PR 33](https://github.com/pedrobtz/py-duckmut/pull/33), 2026-12-30). Next are
-  [#24](https://github.com/pedrobtz/duckmut/issues/24),
+  ([PR 33](https://github.com/pedrobtz/py-duckmut/pull/33), 2026-12-30), and so is
+  [#24](https://github.com/pedrobtz/duckmut/issues/24)
+  ([PR 34](https://github.com/pedrobtz/py-duckmut/pull/34), 2026-12-30). Next are
   [#25](https://github.com/pedrobtz/duckmut/issues/25),
   [#26](https://github.com/pedrobtz/duckmut/issues/26) and
   [#27](https://github.com/pedrobtz/duckmut/issues/27). Each needs its own check for noise.
