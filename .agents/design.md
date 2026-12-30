@@ -182,6 +182,12 @@ default, because this brings back a real fault that Stage 6 missed: `< 3 January
 fault passes it as a parameter. The two sample projects have one such day in their own
 queries, and its tests notice the change, so the noise is not measured.
 
+**An alternative of an `OR`, and `count(*)` to `count(x)`** (decided 2026-12-30, issue #27).
+Each makes a real fault exactly that Stage 6 caught only weakly. Dropping an alternative is on
+by default: the two sample projects have 36, their tests notice 31, and the other 5 are real
+holes, though at 4 of them older changes in the same `OR` survive too. Counting a column is off
+by default: 38 of 39 survive, because the columns are almost never NULL.
+
 **Columns and text** (decided 2026-12-29, Stage 11). A column for another of the same type
 in the same table, and a text constant for another. Other tools have both, and Stage 6
 missed a join on the wrong column. They may be noisy, so each is on by default only if
