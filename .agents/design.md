@@ -76,6 +76,9 @@ It measures tests of SQL. It does not test DuckDB.
   DuckDB understands it, and nothing more is claimed.
 - Finding bugs in DuckDB. SQLancer and the `sqlsmith` extension do that.
 - Proving a query correct.
+- Adding a condition to a query (decided 2026-12-30, issue #26). It would have to be made up,
+  and most made-up conditions say nothing about the tests. So the fault of Stage 6 with a
+  condition too many stays a miss.
 
 ## 3. Position
 
