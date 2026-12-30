@@ -3,7 +3,8 @@
 Status: revised 2026-12-28, after Stage 0 passed. The maintainer chose a Python
 plugin before the C++ extension, and scoring tests before generating data, so
 Stages 1 to 9 were replaced. Implements [design.md](design.md).
-Target: v0.1.0 of `pytest-duckmut`.
+Target: v0.1.0 of `pytest-duckmut`, on
+[PyPI](https://pypi.org/project/pytest-duckmut/0.1.0/) since 2026-12-30.
 Tracking: [v0.1.0 (#1)](https://github.com/pedrobtz/duckmut/issues/1), in this
 repository. The code lands in `py-duckmut`.
 
