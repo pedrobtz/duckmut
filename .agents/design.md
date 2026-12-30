@@ -163,6 +163,10 @@ covers them: window frame bounds (`ROWS` ↔ `RANGE`, a bound ± 1),
   comparison does not already cover. Integers only: dates and decimals wait.
 - `ASOF ... USING` is not covered.
 
+**A `GROUP BY` without aggregates** (decided 2026-12-30, issue #23) is dropped as a `DISTINCT`
+is, and on by default as that is, because it is the same change and brings back a real fault
+that Stage 6 missed. No sample project has one, so its noise is not measured.
+
 **Columns and text** (decided 2026-12-29, Stage 11). A column for another of the same type
 in the same table, and a text constant for another. Other tools have both, and Stage 6
 missed a join on the wrong column. They may be noisy, so each is on by default only if
